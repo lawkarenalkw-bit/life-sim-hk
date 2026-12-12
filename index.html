@@ -1,0 +1,2053 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Sims 式人生模擬</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: Tahoma, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+        background: #007b7b;
+        background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px);
+        background-size: 22px 22px;
+        color: #111;
+        min-height: 100vh;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button { font-family: inherit; cursor: pointer; }
+      button, [role="button"] { min-height: 2.25rem; }
+
+      /* ---------- desktop ---------- */
+      #desktop { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 14px 10px 0; }
+      #deskIcons { position: fixed; top: 12px; left: 10px; display: flex; flex-direction: column; gap: 14px; z-index: 1; }
+      .dicon { width: 72px; text-align: center; color: #fff; font-size: 12px; text-shadow: 1px 1px 2px rgba(0,0,0,.7); background: none; border: none; padding: 4px 2px; min-height: 0; }
+      .dicon .glyph { font-size: 26px; display: block; margin-bottom: 2px; filter: drop-shadow(1px 2px 1px rgba(0,0,0,.4)); }
+      @media (max-width: 760px) { #deskIcons { display: none; } }
+
+      /* ---------- windows 95 chrome ---------- */
+      .window {
+        background: #c3c7cb;
+        border: 2px solid;
+        border-color: #f1f1f1 #2b2b2b #2b2b2b #f1f1f1;
+        box-shadow: 6px 8px 0 rgba(0,0,0,.25);
+        width: 100%;
+      }
+      .titlebar {
+        background: linear-gradient(90deg, #000080, #1084d0);
+        color: #fff; font-weight: bold; font-size: 14px;
+        padding: 5px 6px 5px 10px;
+        display: flex; align-items: center; gap: 8px;
+        user-select: none;
+      }
+      .titlebar .ttext { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .5px; }
+      .tbtn {
+        width: 22px; height: 20px; min-height: 0; padding: 0;
+        background: #c3c7cb; color: #111; font-size: 12px; line-height: 1;
+        border: 2px solid; border-color: #f5f5f5 #2b2b2b #2b2b2b #f5f5f5;
+        display: inline-flex; align-items: center; justify-content: center; font-weight: bold;
+      }
+      .tbtn:active { border-color: #2b2b2b #f5f5f5 #f5f5f5 #2b2b2b; }
+      .btn95 {
+        background: #c3c7cb; color: #111; font-size: 14px;
+        border: 2px solid; border-color: #f7f7f7 #2b2b2b #2b2b2b #f7f7f7;
+        padding: 6px 14px; box-shadow: inset 1px 1px 0 #fff;
+      }
+      .btn95:active:not(:disabled), .btn95.pressed { border-color: #2b2b2b #f7f7f7 #f7f7f7 #2b2b2b; box-shadow: none; }
+      .btn95:disabled { color: #7a7a7a; cursor: not-allowed; text-shadow: 1px 1px 0 #eee; }
+      .btn95.primary { font-weight: bold; outline: 1px solid #111; outline-offset: -4px; }
+      .inset {
+        border: 2px solid; border-color: #6d6d6d #f7f7f7 #f7f7f7 #6d6d6d;
+        background: #fff;
+      }
+      .hidden { display: none !important; }
+
+      /* ---------- title screen ---------- */
+      #titleWindow { max-width: 620px; margin-top: 4vh; }
+      #titleBody { padding: 22px 24px 24px; text-align: center; }
+      #titleBody .plumbob { font-size: 40px; color: #1d9e4b; line-height: 1; text-shadow: 0 2px 0 #0c5c28; }
+      #titleBody h1 { margin: 8px 0 2px; font-size: 34px; letter-spacing: 2px; color: #000080; }
+      #titleBody .sub { margin: 0 0 6px; font-size: 15px; color: #333; }
+      #titleBody .disc {
+        margin: 14px auto; max-width: 480px; font-size: 13px; line-height: 1.7; color: #333;
+        background: #ffffe1; border: 1px solid #808080; padding: 10px 12px; text-align: left;
+      }
+      #titleBody .howto { text-align: left; max-width: 480px; margin: 0 auto 16px; font-size: 13.5px; line-height: 1.9; color: #222; }
+      #titleBody .howto b { color: #000080; }
+      .titleBtns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+      .titleBtns .btn95 { min-width: 170px; padding: 10px 16px; font-size: 16px; }
+      .saveInfo { font-size: 12px; color: #555; margin-top: 4px; }
+      #overwriteBox { margin-top: 14px; background: #fff; border: 2px solid; border-color: #6d6d6d #f7f7f7 #f7f7f7 #6d6d6d; padding: 12px; font-size: 14px; }
+      #overwriteBox .row { margin-top: 10px; display: flex; gap: 10px; justify-content: center; }
+
+      /* ---------- game window ---------- */
+      #gameWindow { max-width: 1060px; }
+      #canvasWrap { position: relative; margin: 6px; background: #5b7a52; line-height: 0; }
+      #canvasWrap canvas { width: 100%; height: auto; display: block; touch-action: manipulation; }
+      #queue {
+        position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 6px;
+        max-width: 46%; line-height: 1.3; z-index: 5;
+      }
+      .qchip {
+        display: flex; align-items: center; gap: 7px; background: #ffffe1; border: 1px solid #555;
+        box-shadow: 2px 2px 0 rgba(0,0,0,.25); padding: 4px 6px 4px 4px; font-size: 13px; color: #111;
+      }
+      .qchip .ic {
+        width: 24px; height: 24px; flex: 0 0 24px; display: inline-flex; align-items: center; justify-content: center;
+        color: #fff; font-weight: bold; font-size: 13px; border: 1px solid rgba(0,0,0,.35);
+      }
+      .qchip.active { background: #fff; outline: 2px solid #000080; }
+      .qchip .qx {
+        margin-left: 2px; width: 26px; height: 26px; min-height: 0; padding: 0; font-size: 13px;
+        background: #c3c7cb; border: 2px solid; border-color: #f7f7f7 #2b2b2b #2b2b2b #f7f7f7;
+      }
+      .qchip .qprog { position: relative; height: 5px; background: #ddd; border: 1px solid #999; margin-top: 3px; width: 92px; }
+      .qchip .qprog i { position: absolute; inset: 0; right: auto; background: #2fa84f; display: block; }
+      .qchip .qtxt { display: flex; flex-direction: column; }
+      #toasts { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; z-index: 6; line-height: 1.35; max-width: 60%; }
+      .toast {
+        background: #ffffe1; border: 1px solid #555; box-shadow: 2px 2px 0 rgba(0,0,0,.25);
+        padding: 6px 10px; font-size: 13.5px; color: #111; animation: tin .18s ease-out;
+      }
+      .toast.warn { background: #ffe1e1; border-color: #a33; font-weight: bold; }
+      @keyframes tin { from { transform: translateY(-4px); opacity: 0; } to { transform: none; opacity: 1; } }
+      #actionMenu {
+        position: absolute; z-index: 8; width: 218px; line-height: 1.35;
+        background: #c3c7cb; border: 2px solid; border-color: #f7f7f7 #2b2b2b #2b2b2b #f7f7f7;
+        box-shadow: 4px 4px 0 rgba(0,0,0,.3); padding: 6px;
+      }
+      #actionMenu .amTitle { font-weight: bold; font-size: 14px; padding: 2px 4px 6px; color: #000080; display: flex; justify-content: space-between; align-items: center; }
+      #actionMenu .amTitle button { min-height: 0; width: 24px; height: 24px; padding: 0; background: #c3c7cb; border: 2px solid; border-color: #f7f7f7 #2b2b2b #2b2b2b #f7f7f7; font-size: 12px; }
+      #actionMenu .amBtn {
+        display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%;
+        text-align: left; margin-bottom: 5px; padding: 7px 9px; font-size: 14px;
+        background: #fff; border: 2px solid; border-color: #f7f7f7 #2b2b2b #2b2b2b #f7f7f7;
+      }
+      #actionMenu .amBtn:active { border-color: #2b2b2b #f7f7f7 #f7f7f7 #2b2b2b; }
+      #actionMenu .amBtn .hint { font-size: 12px; color: #666; white-space: nowrap; }
+      #actionMenu .amInfo { font-size: 13px; padding: 2px 4px 6px; color: #333; }
+      #awayBadge {
+        position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 5; line-height: 1.4;
+        background: #000080; color: #fff; font-size: 14px; padding: 7px 16px; border: 2px solid #fff;
+        box-shadow: 3px 3px 0 rgba(0,0,0,.35); white-space: nowrap;
+      }
+      #doorbellBox {
+        position: absolute; left: 50%; top: 46px; transform: translateX(-50%); z-index: 9; line-height: 1.45;
+        width: min(430px, calc(100% - 20px));
+        background: #c3c7cb; border: 2px solid; border-color: #f7f7f7 #2b2b2b #2b2b2b #f7f7f7;
+        box-shadow: 5px 5px 0 rgba(0,0,0,.35); padding: 10px 12px 12px;
+      }
+      #doorbellBox .dbTitle { background: #000080; color: #fff; font-weight: bold; padding: 5px 8px; margin: -4px -4px 8px; font-size: 14px; }
+      #doorbellBox .dbMsg { font-size: 14.5px; background: #ffffe1; border: 1px solid #808080; padding: 8px 10px; }
+      #doorbellBox .dbBtns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+      #doorbellBox .dbBtns .btn95 { flex: 1; white-space: nowrap; }
+      #visitorBar {
+        position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 5; line-height: 1.35;
+        background: #ffffe1; border: 1px solid #555; box-shadow: 2px 2px 0 rgba(0,0,0,.25);
+        font-size: 13.5px; padding: 6px 12px; white-space: normal; text-align: center; width: max-content; max-width: calc(100% - 16px);
+      }
+      #friendsBar, #skillsBar {
+        margin: 0 6px 6px; padding: 8px 10px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
+        border: 2px solid; border-color: #6d6d6d #f7f7f7 #f7f7f7 #6d6d6d; background: #b8bcc0; font-size: 13.5px;
+      }
+      #friendsBar .fbTitle, #skillsBar .fbTitle { font-weight: bold; color: #000080; }
+      #skillsList { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+      .skill { display: flex; align-items: center; gap: 7px; }
+      .skill .sbar { width: 64px; height: 11px; background: #fff; border: 2px solid; border-color: #6d6d6d #f7f7f7 #f7f7f7 #6d6d6d; position: relative; overflow: hidden; }
+      .skill .sfill { position: absolute; top: 0; bottom: 0; left: 0; background: #4f9dde; }
+      .skill .slvl { color: #333; font-size: 12.5px; font-weight: bold; }
+      #jobLine { font-size: 12.5px; color: #222; background: #fff; border: 2px solid; border-color: #6d6d6d #f7f7f7 #f7f7f7 #6d6d6d; padding: 5px 9px; line-height: 1.55; }
+      #jobLine .up { color: #000080; }
+      #friendsList { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+      .friend { display: flex; align-items: center; gap: 7px; }
+      .friend .fbar { width: 74px; height: 11px; background: #fff; border: 2px solid; border-color: #6d6d6d #f7f7f7 #f7f7f7 #6d6d6d; position: relative; overflow: hidden; }
+      .friend .ffill { position: absolute; top: 0; bottom: 0; left: 0; background: #e86aa8; }
+      .friend .flvl { color: #555; font-size: 12.5px; }
+      #placeHint {
+        position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 5; line-height: 1.4;
+        background: #ffffe1; border: 1px solid #555; font-size: 13.5px; padding: 6px 12px; white-space: nowrap;
+        box-shadow: 2px 2px 0 rgba(0,0,0,.25);
+      }
+      #modeExit {
+        position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 7; line-height: 1.3;
+        display: flex; align-items: center; gap: 10px; max-width: calc(100% - 16px);
+        background: #000080; color: #fff; font-size: 14px; padding: 6px 6px 6px 14px;
+        border: 2px solid #fff; box-shadow: 3px 3px 0 rgba(0,0,0,.35);
+      }
+      #modeExit .btn95 { font-weight: bold; white-space: nowrap; padding: 6px 12px; }
+      #modeExit:not(.hidden) ~ #placeHint { top: 58px; }
+      @media (max-width: 560px) { #modeExit { font-size: 13px; padding-left: 10px; gap: 7px; } }
+
+      /* ---------- drawers (buy / build) ---------- */
+      .drawer { margin: 0 6px 6px; padding: 8px 10px; }
+      .drawer .dTitle { font-weight: bold; color: #000080; font-size: 14px; margin-bottom: 8px; }
+      .dHead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+      .dHead .dTitle { margin-bottom: 0; flex: 1; min-width: 210px; }
+      .dHead .doneBtn { font-weight: bold; outline: 1px solid #111; outline-offset: -4px; white-space: nowrap; }
+      .catGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; }
+      .catItem {
+        text-align: left; background: #fff; padding: 8px 10px; font-size: 14px; line-height: 1.45;
+        border: 2px solid; border-color: #f7f7f7 #2b2b2b #2b2b2b #f7f7f7;
+        display: flex; gap: 9px; align-items: center;
+      }
+      .catItem .ic { width: 30px; height: 30px; flex: 0 0 30px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; border: 1px solid rgba(0,0,0,.35); font-size: 15px; }
+      .catItem .price { color: #0a6c03; font-weight: bold; }
+      .catItem .own { color: #777; font-size: 12px; }
+      .catItem.selected { outline: 3px solid #000080; outline-offset: -1px; background: #eaf2ff; }
+      .catItem:disabled { opacity: .55; cursor: not-allowed; }
+      .swRow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+      .swRow .lab { font-size: 14px; font-weight: bold; width: 44px; }
+      .swatch { width: 40px; height: 36px; min-height: 0; padding: 0; border: 2px solid; border-color: #f7f7f7 #2b2b2b #2b2b2b #f7f7f7; }
+      .swatch.selected { outline: 3px solid #000080; outline-offset: 1px; }
+
+      /* ---------- HUD ---------- */
+      #hud {
+        margin: 0 6px 6px; padding: 8px; display: grid; gap: 10px;
+        grid-template-columns: 168px 1fr 218px;
+        border: 2px solid; border-color: #6d6d6d #f7f7f7 #f7f7f7 #6d6d6d; background: #b8bcc0;
+      }
+      @media (max-width: 900px) { #hud { grid-template-columns: 1fr 1fr; } #hud .ctlBox { grid-column: 1 / -1; } }
+      @media (max-width: 560px) { #hud { grid-template-columns: 1fr; } }
+      .simBox { display: flex; gap: 9px; align-items: center; }
+      #portrait { width: 52px; height: 52px; flex: 0 0 52px; background: #9fc6e8; border: 2px solid; border-color: #6d6d6d #f7f7f7 #f7f7f7 #6d6d6d; }
+      .simBox .nm { font-weight: bold; font-size: 15px; }
+      .simBox .mood { font-size: 13px; color: #333; }
+      .simBox .money { font-size: 15px; font-weight: bold; color: #0a6c03; }
+      #needs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 14px; align-content: center; }
+      @media (max-width: 560px) { #needs { grid-template-columns: repeat(2, 1fr); } }
+      .need { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 6px; font-size: 13.5px; }
+      .need .bar { height: 13px; background: #fff; border: 2px solid; border-color: #6d6d6d #f7f7f7 #f7f7f7 #6d6d6d; position: relative; overflow: hidden; }
+      .need .fill { position: absolute; top: 0; bottom: 0; left: 0; background: #2fa84f; transition: width .3s linear; }
+      .need .fill.mid { background: #e0aa12; }
+      .need .fill.low { background: #d23b2e; }
+      .need.lowLab { color: #b02020; font-weight: bold; }
+      .ctlBox { display: flex; flex-direction: column; gap: 7px; }
+      #clockLine { font-size: 14.5px; font-weight: bold; background: #fff; border: 2px solid; border-color: #6d6d6d #f7f7f7 #f7f7f7 #6d6d6d; padding: 5px 9px; text-align: center; }
+      #saveStatus { font-size: 12.5px; color: #333; text-align: center; background: #ffffe1; border: 1px solid #808080; padding: 4px 8px; }
+      #saveStatus.flash { background: #d9f2d9; font-weight: bold; }
+      .btnRow { display: flex; gap: 6px; flex-wrap: wrap; }
+      .btnRow .btn95 { flex: 1; padding: 6px 4px; font-size: 13.5px; white-space: nowrap; }
+      .btnRow .btn95.sel { border-color: #2b2b2b #f7f7f7 #f7f7f7 #2b2b2b; background: #a9adb1; font-weight: bold; }
+
+      /* ---------- taskbar ---------- */
+      #taskbar {
+        margin-top: auto; width: 100%; background: #c3c7cb; border-top: 2px solid #f1f1f1;
+        display: flex; align-items: center; gap: 8px; padding: 4px 8px; position: sticky; bottom: 0; z-index: 3;
+      }
+      #startBtn { font-weight: bold; padding: 4px 14px; font-size: 14px; }
+      #taskClock { margin-left: auto; font-size: 13px; border: 2px solid; border-color: #6d6d6d #f7f7f7 #f7f7f7 #6d6d6d; padding: 4px 10px; background: #c3c7cb; min-width: 128px; text-align: center; }
+      #taskApp { font-size: 13px; border: 2px solid; border-color: #2b2b2b #f7f7f7 #f7f7f7 #2b2b2b; background: #a9adb1; padding: 4px 12px; font-weight: bold; }
+      @media (max-width: 560px) {
+        #titleWindow { margin-top: 0; }
+        #titleBody { padding: 12px 14px 14px; }
+        #titleBody .plumbob { font-size: 30px; }
+        #titleBody h1 { font-size: 27px; margin-top: 4px; }
+        #titleBody .disc { margin: 9px auto; padding: 7px 10px; line-height: 1.55; }
+        #titleBody .howto { line-height: 1.55; font-size: 13px; margin-bottom: 10px; }
+        .titleBtns .btn95 { min-width: 148px; padding: 8px 12px; font-size: 15px; }
+      }
+      @media (prefers-reduced-motion: reduce) { .toast { animation: none; } .need .fill { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="desktop">
+      <div id="deskIcons" aria-hidden="true">
+        <button class="dicon" data-fun="呢部係鄰居嘅電腦，你冇得用㗎。"><span class="glyph">🖥️</span>我的電腦</button>
+        <button class="dicon" data-fun="資源回收筒空空如也，執屋嗰陣先有嘢抌。"><span class="glyph">🗑️</span>資源回收筒</button>
+        <button class="dicon" data-fun="56K 撥號上網？而家唔使啦，專心過日子。"><span class="glyph">🌐</span>網上行</button>
+      </div>
+
+      <!-- ======== TITLE SCREEN ======== -->
+      <section id="titleWindow" class="window" aria-label="標題畫面">
+        <div class="titlebar"><span class="ttext">人生模擬 — 未命名文件</span><span class="tbtn">_</span><span class="tbtn">▢</span><span class="tbtn">✕</span></div>
+        <div id="titleBody">
+          <div class="plumbob">◆</div>
+          <h1>唐樓人生</h1>
+          <p class="sub">Sims 式人生模擬 · 香港唐樓細單位</p>
+          <div class="disc">本作品係一款原創致敬遊戲，玩法向 2000 年初代人生模擬遊戲致敬；畫面、角色同內容全部原創，並非 EA 官方作品，與 Electronic Arts 及 Maxis 無關。</div>
+          <div class="howto">
+            <div><b>點玩：</b>撳傢俬揀動作，阿悠會自己行過去做，動作會排隊（左上角）可以取消。</div>
+            <div><b>顧住：</b>八大需求唔好跌到紅色，心情會變差。</div>
+            <div><b>搵錢：</b>每日撳「返工」，09:00 出門、17:00 返嚟出糧（扣車費 $20）。阿悠由茶餐廳侍應做起，人工 $400/日；返工返嚟嗰陣如果技能同朋友數目夠數，會自動升職加人工，下一級要求寫喺返工掣上面個工作欄。</div>
+            <div><b>技能：</b>六樣技能各 0–10 級，HUD 下面有技能面板睇進度。煮嘢食練<b>煮食</b>、書架睇書練<b>邏輯</b>、打電話傾偈練<b>魅力</b>；購買模式買啞鈴練<b>體能</b>、畫架練<b>創意</b>、工具箱練<b>機械</b>。升職朋友數目用鄰居好感度計：「熟鄰居」或以上先算一個朋友。</div>
+            <div><b>串門：</b>鄰居會間唔中撳門鐘嚟串門，請佢入嚟傾偈、請佢食嘢會加社交同好感度；亦可以撳「邀請鄰居」主動約人上嚟。</div>
+            <div><b>一齊睇電視：</b>有客喺度嗰陣，撳個訪客揀「📺 請佢一齊睇電視」，佢會坐埋嚟同阿悠一齊睇，電視會自動開，兩個人嘅社交同娛樂一齊升，好感度加得快啲，仲會一齊傾下劇情。</div>
+            <div><b>起屋：</b>購買模式買傢俬、建造模式換牆紙地板。</div>
+            <div><b>存檔：</b>遊戲畫面右下角有「💾 儲存」掣，撳一下即刻存檔；進度亦會自動儲存，返嚟撳「繼續遊戲」就載得返。</div>
+          </div>
+          <div class="titleBtns">
+            <span>
+              <button id="btnContinue" class="btn95 primary">▶ 繼續遊戲</button>
+              <div class="saveInfo" id="saveInfo"></div>
+            </span>
+            <span>
+              <button id="btnNew" class="btn95">＋ 開新遊戲</button>
+              <div class="saveInfo">第 1 日 08:00 由零開始</div>
+            </span>
+          </div>
+          <div id="overwriteBox" class="hidden">
+            已經有一個存檔，開新遊戲會覆蓋佢，肯定？
+            <div class="row">
+              <button id="btnOverwriteYes" class="btn95">肯定，開新遊戲</button>
+              <button id="btnOverwriteNo" class="btn95">唔住</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== GAME ======== -->
+      <section id="gameWindow" class="window hidden" aria-label="遊戲畫面">
+        <div class="titlebar">
+          <span class="ttext">唐樓人生 — 黃大仙唐樓 7 樓 B 室</span>
+          <button class="tbtn" id="btnToTitle" title="返主畫面">✕</button>
+        </div>
+        <div id="canvasWrap">
+          <canvas id="game" width="1000" height="560" role="button" tabindex="0" aria-label="遊戲畫面：撳傢俬揀動作，撳空地行過去"></canvas>
+          <div id="queue"></div>
+          <div id="toasts"></div>
+          <div id="actionMenu" class="hidden"></div>
+          <div id="modeExit" class="hidden"><span id="modeExitLab">🔨 建造模式</span><button id="btnExitMode" class="btn95">✓ 完成，返去生活模式</button></div>
+          <div id="placeHint" class="hidden"></div>
+          <div id="awayBadge" class="hidden">🚶 阿悠返緊工…17:00 返嚟</div>
+          <div id="visitorBar" class="hidden"></div>
+          <div id="doorbellBox" class="hidden">
+            <div class="dbTitle">🔔 叮噹 —— 有人撳門鐘！</div>
+            <div class="dbMsg" id="doorbellMsg"></div>
+            <div class="dbBtns">
+              <button class="btn95 primary" id="btnInviteIn">🚪 請佢入嚟坐</button>
+              <button class="btn95" id="btnRejectVisitor">🙏 唔方便，下次啦</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="buyPanel" class="drawer inset hidden">
+          <div class="dHead">
+            <div class="dTitle">🛒 購買模式 — 撳一件傢俬，再撳屋企空地格放低（唔夠錢買唔到）</div>
+            <button class="btn95 doneBtn" id="btnBuyDone">✓ 完成，返去生活模式</button>
+          </div>
+          <div class="catGrid" id="catGrid"></div>
+        </div>
+        <div id="buildPanel" class="drawer inset hidden">
+          <div class="dHead">
+            <div class="dTitle">🔨 建造模式 — 換牆紙同地板顏色（免費，鍾意點換都得）</div>
+            <button class="btn95 doneBtn" id="btnBuildDone">✓ 完成，返去生活模式</button>
+          </div>
+          <div class="swRow" id="wallRow"><span class="lab">牆紙</span></div>
+          <div class="swRow" id="floorRow"><span class="lab">地板</span></div>
+        </div>
+
+        <div id="hud">
+          <div class="simBox">
+            <canvas id="portrait" width="104" height="104"></canvas>
+            <div>
+              <div class="nm">阿悠</div>
+              <div class="mood" id="moodLine">心情：還好</div>
+              <div class="money" id="moneyLine">$1,800</div>
+            </div>
+          </div>
+          <div id="needs"></div>
+          <div class="ctlBox">
+            <div id="clockLine">第 1 日（星期一）08:00</div>
+            <div id="jobLine">💼 茶餐廳侍應 · 人工 $400/日</div>
+            <div class="btnRow" role="group" aria-label="時間速度">
+              <button class="btn95" id="spd0" title="暫停">❚❚</button>
+              <button class="btn95 sel" id="spd1" title="正常速度">▶</button>
+              <button class="btn95" id="spd2" title="快速">▶▶</button>
+              <button class="btn95" id="spd3" title="超快速">▶▶▶</button>
+            </div>
+            <div class="btnRow" role="group" aria-label="模式">
+              <button class="btn95 sel" id="modeLive">生活</button>
+              <button class="btn95" id="modeBuy">購買</button>
+              <button class="btn95" id="modeBuild">建造</button>
+            </div>
+            <div class="btnRow">
+              <button class="btn95" id="btnWork">💼 返工</button>
+              <button class="btn95" id="btnSave">💾 儲存</button>
+              <button class="btn95" id="btnHome">主畫面</button>
+            </div>
+            <div class="btnRow">
+              <button class="btn95" id="btnInvite">🔔 邀請鄰居串門</button>
+            </div>
+            <div id="saveStatus" role="status">未儲存</div>
+          </div>
+        </div>
+        <div id="friendsBar"><span class="fbTitle">👥 鄰居好感度</span><span id="friendsList"></span></div>
+        <div id="skillsBar"><span class="fbTitle">🎓 技能</span><span id="skillsList"></span></div>
+      </section>
+
+      <div id="taskbar">
+        <button id="startBtn" class="btn95">⊞ 開始</button>
+        <span id="taskApp">唐樓人生</span>
+        <span id="taskClock">08:00</span>
+      </div>
+    </div>
+
+<script>
+'use strict';
+/* ============================================================
+   唐樓人生 — 原創致敬人生模擬原型
+   ============================================================ */
+var SAVE_KEY = 'tanglau-life-v1';
+var TW = 54, TH = 27, COLS = 11, ROWS = 8, WALL_H = 94;
+var OX = 462, OY = 148;
+var DOOR = { x: 5, y: 7 };
+
+function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function key(x, y) { return x + ',' + y; }
+function pt(wx, wy) { return [OX + (wx - wy) * (TW / 2), OY + (wx + wy) * (TH / 2)]; }
+function fmtMoney(n) { return '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+/* ---------------- definitions ---------------- */
+var NEEDS = [
+  { k: 'hunger',  lab: '肚餓',   warn: '肚餓到咕咕聲，快啲食嘢啦！' },
+  { k: 'energy',  lab: '瞓覺',   warn: '眼瞓到就嚟瞓著，快啲上床！' },
+  { k: 'fun',     lab: '娛樂',   warn: '悶到發霉，搵啲嘢玩下啦！' },
+  { k: 'social',  lab: '社交',   warn: '好耐冇同人傾偈，好寂寞…' },
+  { k: 'hygiene', lab: '衛生',   warn: '成身汗味，要沖涼啦！' },
+  { k: 'comfort', lab: '舒適',   warn: '周身唔舒服，坐低休息下。' },
+  { k: 'bladder', lab: '去廁所', warn: '急到就嚟瀨出嚟，快去廁所！' },
+  { k: 'room',    lab: '環境',   warn: '間屋太殘啦，買啲傢俬佈置下。' }
+];
+var DECAY = { hunger: 7 / 60, energy: 4.2 / 60, fun: 4 / 60, social: 3 / 60, hygiene: 3.5 / 60, comfort: 2.5 / 60, bladder: 8 / 60, room: 0 };
+
+var ACTIONS = {
+  cook:   { label: '煮飯食',       ch: '食', col: '#c2571b', dur: 50, cost: 15, need: 'hunger',  rate: { hunger: 1.7, fun: 0.08 }, skill: 'cooking', skillRate: 0.9 },
+  snack:  { label: '食杯麵',       ch: '麵', col: '#c2571b', dur: 12, cost: 5,  need: 'hunger',  rate: { hunger: 2.3 } },
+  sleep:  { label: '瞓覺',         ch: '瞓', col: '#3b5bbf', dur: 620, need: 'energy',  rate: { energy: 0.30, comfort: 0.05 }, sleep: true },
+  shower: { label: '沖涼',         ch: '沖', col: '#1b87c2', dur: 22, need: 'hygiene', rate: { hygiene: 3.6 } },
+  toilet: { label: '去廁所',       ch: '廁', col: '#7a6a53', dur: 8,  need: 'bladder', rate: { bladder: 16 } },
+  wash:   { label: '洗面洗手',     ch: '洗', col: '#1b87c2', dur: 6,  need: 'hygiene', rate: { hygiene: 2.6 } },
+  rest:   { label: '坐低休息',     ch: '坐', col: '#7d4fa6', dur: 40, need: 'comfort', rate: { comfort: 1.7, energy: 0.12 } },
+  rest2:  { label: '攤喺梳化休息', ch: '攤', col: '#7d4fa6', dur: 40, need: 'comfort', rate: { comfort: 2.6, energy: 0.22 } },
+  watch:  { label: '睇電視',       ch: '睇', col: '#b03a5b', dur: 60, need: 'fun',     rate: { fun: 0.95, comfort: 0.15 } },
+  watch2: { label: '睇電視',       ch: '睇', col: '#b03a5b', dur: 60, need: 'fun',     rate: { fun: 1.5, comfort: 0.2 } },
+  call:   { label: '打電話傾偈',   ch: '傾', col: '#1d9e4b', dur: 30, need: 'social',  rate: { social: 2.3, fun: 0.2 }, skill: 'charisma', skillRate: 0.9 },
+  read:   { label: '睇書',         ch: '書', col: '#8a6d1d', dur: 45, need: 'fun',     rate: { fun: 1.05 }, skill: 'logic', skillRate: 0.9 },
+  water:  { label: '淋花',         ch: '淋', col: '#3f9142', dur: 10, need: 'fun',     rate: { fun: 0.8 }, endRoom: 6 },
+  workout:{ label: '舉啞鈴',       ch: '練', col: '#37414a', dur: 40, need: 'energy',  rate: { energy: -0.22, fun: 0.3 }, skill: 'body', skillRate: 1.0 },
+  paint:  { label: '畫畫',         ch: '畫', col: '#7d4fa6', dur: 45, need: 'fun',     rate: { fun: 0.95 }, skill: 'creativity', skillRate: 0.9 },
+  repair: { label: '練習修理',     ch: '修', col: '#5a6b7a', dur: 30, need: 'fun',     rate: { fun: 0.5 }, skill: 'mechanical', skillRate: 1.0 }
+};
+var HINT = { hunger: '肚餓 +', energy: '瞓覺 +', fun: '娛樂 +', social: '社交 +', hygiene: '衛生 +', comfort: '舒適 +', bladder: '去廁所 +' };
+
+/* ---------------- skills & career ---------------- */
+var SKILLS = [
+  { k: 'cooking',    name: '煮食' },
+  { k: 'mechanical', name: '機械' },
+  { k: 'charisma',   name: '魅力' },
+  { k: 'body',       name: '體能' },
+  { k: 'logic',      name: '邏輯' },
+  { k: 'creativity', name: '創意' }
+];
+function skillName(k) { for (var i = 0; i < SKILLS.length; i++) if (SKILLS[i].k === k) return SKILLS[i].name; return k; }
+function emptySkills() { return { cooking: 0, mechanical: 0, charisma: 0, body: 0, logic: 0, creativity: 0 }; }
+function mergeSkills(saved) {
+  var o = emptySkills();
+  if (saved) for (var k in o) if (typeof saved[k] === 'number') o[k] = clamp(saved[k], 0, 1000);
+  return o;
+}
+function skillLevel(k) { if (!state || !state.skills) return 0; return Math.min(10, Math.floor((state.skills[k] || 0) / 100)); }
+var CAREER = [
+  { title: '茶餐廳侍應', salary: 400,  req: null },
+  { title: '茶餐廳水吧', salary: 520,  req: { skills: { cooking: 1 }, friends: 0 } },
+  { title: '樓面主任',   salary: 700,  req: { skills: { cooking: 2, charisma: 2 }, friends: 1 } },
+  { title: '副店長',     salary: 950,  req: { skills: { charisma: 4, logic: 2 }, friends: 2 } },
+  { title: '店長',       salary: 1250, req: { skills: { cooking: 5, charisma: 6, logic: 3 }, friends: 3 } }
+];
+function friendCount() {
+  var n = 0, fr = (state && state.friendships) || {};
+  VISITOR_DEFS.forEach(function (d) { if ((fr[d.id] || 0) >= 20) n++; });
+  return n;
+}
+function meetsReq(req) {
+  if (!req) return true;
+  for (var k in req.skills) if (skillLevel(k) < req.skills[k]) return false;
+  return friendCount() >= (req.friends || 0);
+}
+function reqParts(req, withNow) {
+  var parts = [];
+  if (!req) return parts;
+  for (var k in req.skills) parts.push(skillName(k) + ' Lv' + req.skills[k] + (withNow ? '（而家 Lv' + skillLevel(k) + '）' : ''));
+  if (req.friends) parts.push('朋友 ×' + req.friends + (withNow ? '（而家 ×' + friendCount() + '，熟鄰居或以上先計）' : ''));
+  return parts;
+}
+
+var FURN = {
+  bed:       { name: '單人床',     w: 1, d: 2, block: true,  actions: ['sleep'] },
+  fridge:    { name: '雪櫃',       w: 1, d: 1, block: true,  actions: ['cook', 'snack'] },
+  stove:     { name: '煮食爐',     w: 1, d: 1, block: true,  actions: ['cook'] },
+  counter:   { name: '廚櫃',       w: 1, d: 1, block: true,  actions: [] },
+  shower:    { name: '花灑',       w: 1, d: 1, block: true,  actions: ['shower'], selfTile: true },
+  toilet:    { name: '廁所',       w: 1, d: 1, block: true,  actions: ['toilet'] },
+  sink:      { name: '洗手盆',     w: 1, d: 1, block: true,  actions: ['wash'] },
+  sofa:      { name: '舊梳化',     w: 2, d: 1, block: true,  actions: ['rest'] },
+  comfysofa: { name: '舒服梳化',   w: 2, d: 1, block: true,  actions: ['rest2'] },
+  tv:        { name: '舊電視',     w: 1, d: 1, block: true,  actions: ['watch'] },
+  bigtv:     { name: '高清大電視', w: 1, d: 1, block: true,  actions: ['watch2'] },
+  phone:     { name: '電話',       w: 1, d: 1, block: true,  actions: ['call'] },
+  bookshelf: { name: '書架',       w: 1, d: 1, block: true,  actions: ['read'] },
+  plant:     { name: '植物',       w: 1, d: 1, block: true,  actions: ['water'] },
+  lamp:      { name: '枱燈',       w: 1, d: 1, block: false, actions: [] },
+  rug:       { name: '地氈',       w: 2, d: 2, block: false, actions: [] },
+  dumbbell:  { name: '啞鈴',       w: 1, d: 1, block: true,  actions: ['workout'] },
+  easel:     { name: '畫架',       w: 1, d: 1, block: true,  actions: ['paint'] },
+  toolbox:   { name: '工具箱',     w: 1, d: 1, block: true,  actions: ['repair'] }
+};
+var CATALOG = [
+  { t: 'comfysofa', price: 800,  ch: '梳', col: '#7d4fa6', desc: '坐落去成個人放鬆晒' },
+  { t: 'bigtv',     price: 1200, ch: '視', col: '#b03a5b', desc: '畫面靚啲，娛樂加得多啲' },
+  { t: 'plant',     price: 120,  ch: '植', col: '#3f9142', desc: '間屋即刻生氣勃勃' },
+  { t: 'bookshelf', price: 450,  ch: '書', col: '#8a6d1d', desc: '睇書練邏輯，多啲書睇' },
+  { t: 'lamp',      price: 150,  ch: '燈', col: '#c9a227', desc: '夜晚有盞暖光燈' },
+  { t: 'rug',       price: 200,  ch: '氈', col: '#a63d40', desc: '踩落去軟綿綿' },
+  { t: 'dumbbell',  price: 250,  ch: '鈴', col: '#37414a', desc: '舉啞鈴練體能' },
+  { t: 'easel',     price: 380,  ch: '畫', col: '#7d4fa6', desc: '畫畫練創意' },
+  { t: 'toolbox',   price: 300,  ch: '具', col: '#c23b2e', desc: '練習修理練機械' }
+];
+var WALLS = [
+  { n: '米白', c: '#ece1c8' }, { n: '粉藍', c: '#b9d2e6' }, { n: '粉紅', c: '#efc4bd' },
+  { n: '淺綠', c: '#c9dfba' }, { n: '淺黃', c: '#f2dfa4' }, { n: '灰藍', c: '#a7b8c9' }
+];
+var FLOORS = [
+  { n: '木地板', c: '#b0824f', c2: '#a5763f', check: false },
+  { n: '紙皮石', c: '#c4b498', c2: '#b7a687', check: true },
+  { n: '綠格仔', c: '#7cab7e', c2: '#6d9c71', check: true },
+  { n: '灰地磚', c: '#9aa0a3', c2: '#8b9094', check: true },
+  { n: '紅磚',   c: '#b06a4f', c2: '#a05f45', check: false },
+  { n: '藍格仔', c: '#7d9fc4', c2: '#6f92b8', check: true }
+];
+var WEEK = ['一', '二', '三', '四', '五', '六', '日'];
+
+var VISITOR_DEFS = [
+  { id: 'chen', name: '陳伯', desc: '樓上鄰居 · 退休看更', shirt: '#7a5a2e', skin: '#e8b98a', hairCol: '#d8d8d8', greet: '阿悠，唔好意思呀，我屋企豉油用晒，落嚟借少少…順便坐陣得唔得？', gift: '佢臨走塞咗兩個橙俾你。',
+    lines: ['陳伯：「以前呢棟唐樓熱鬧好多，家家戶戶都開住門。」', '陳伯：「後生仔，瞓覺要夠，唔好成日捱夜。」', '陳伯：「樓下茶餐廳個阿姐，沖奶茶真係一流。」', '陳伯：「有咩要幫手出聲啦，鄰里就係要互相照應。」'] },
+  { id: 'lam', name: '林太', desc: '對面鄰居 · 最鍾意煲湯', shirt: '#c2577a', skin: '#f2c094', hairCol: '#3a2a22', greet: '阿悠！我煲咗老火湯呀，多咗一碗，拎過嚟俾你試下，入嚟坐下啦！', gift: '林太留低一碗老火湯，飲完暖笠笠。',
+    lines: ['林太：「呢排天氣焗，記得飲多啲水呀。」', '林太：「街市今日啲菜心好靚，我買多咗，下次分啲俾你。」', '林太：「你一個人住，要食得好啲，唔好餐餐杯麵。」', '林太：「隔籬鄰舍，最緊要多啲嚟往。」'] },
+  { id: 'keung', name: '阿強', desc: '樓下鄰居 · 水電師傅', shirt: '#3b6ea5', skin: '#d99e6a', hairCol: '#1c1c1c', greet: '喂阿悠，我啱啱收工上嚟吹下水，唔阻你嘛？有咩水電要整都可以搵我！', gift: '阿強順手幫你睇咗下水龍頭，話暫時冇事。',
+    lines: ['阿強：「今日去咗深水埗做嘢，熱到飛起。」', '阿強：「你部電視有冇雪花？有我幫你搞搞佢。」', '阿強：「星期日有冇節目？一齊去飲茶都得喎。」', '阿強：「唐樓就係咁，隔籬左右都係朋友。」'] }
+];
+var TV_LINES = ['呢集好好笑呀，哈哈！', '嘩，個劇情好緊張呀…', '個主角好慘呀，估唔到會咁。', '呢個演員做得幾好喎。', '廣告又嚟啦，啱啱好去沖杯茶。', '呢幕我睇幾多次都咁好睇。', '一齊睇電視，熱鬧好多呀！'];
+function visitorDef(id) { for (var i = 0; i < VISITOR_DEFS.length; i++) if (VISITOR_DEFS[i].id === id) return VISITOR_DEFS[i]; return VISITOR_DEFS[0]; }
+function friendLevel(v) { if (v >= 80) return '老友鬼鬼'; if (v >= 50) return '好朋友'; if (v >= 20) return '熟鄰居'; if (v >= 1) return '識咗啦'; return '未識'; }
+
+/* ---------------- state ---------------- */
+var state = null;
+function defaultFurn() {
+  return [
+    { t: 'shower', x: 0, y: 0 }, { t: 'toilet', x: 1, y: 0 }, { t: 'sink', x: 2, y: 0 },
+    { t: 'bookshelf', x: 3, y: 0 },
+    { t: 'counter', x: 8, y: 0 }, { t: 'stove', x: 9, y: 0 }, { t: 'fridge', x: 10, y: 0 },
+    { t: 'phone', x: 0, y: 3 },
+    { t: 'sofa', x: 7, y: 3 },
+    { t: 'tv', x: 8, y: 5 },
+    { t: 'bed', x: 0, y: 6 }
+  ];
+}
+function newState() {
+  return {
+    money: 1800, totalMin: 480,
+    needs: { hunger: 75, energy: 85, fun: 60, social: 55, hygiene: 80, comfort: 65, bladder: 80, room: 55 },
+    furn: defaultFurn(), wall: 0, floor: 0, lastWorkDay: 0, skills: emptySkills(), jobLevel: 1,
+    friendships: { chen: 0, lam: 0, keung: 0 }, nextVisitorAt: 480 + 75, lastVisitorId: ''
+  };
+}
+function dayOf() { return Math.floor(state.totalMin / 1440) + 1; }
+function minOfDay() { return state.totalMin % 1440; }
+function hourFloat() { return minOfDay() / 60; }
+function weekdayIdx() { return (dayOf() - 1) % 7; }
+
+var lastSaveOk = null, lastSaveAt = null;
+function noteSave(ok) {
+  lastSaveOk = ok;
+  if (ok) lastSaveAt = new Date();
+  var el = document.getElementById('saveStatus');
+  if (!el) return;
+  if (ok) {
+    el.textContent = '✓ 已儲存 ' + pad2(lastSaveAt.getHours()) + ':' + pad2(lastSaveAt.getMinutes()) + ':' + pad2(lastSaveAt.getSeconds());
+  } else {
+    el.textContent = '⚠ 儲存唔到（呢部裝置唔俾存檔）';
+  }
+}
+function save(manual) {
+  if (!state) return false;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      money: state.money, totalMin: state.totalMin, needs: state.needs,
+      furn: state.furn, wall: state.wall, floor: state.floor, lastWorkDay: state.lastWorkDay,
+      skills: state.skills, jobLevel: state.jobLevel,
+      friendships: state.friendships, nextVisitorAt: state.nextVisitorAt, lastVisitorId: state.lastVisitorId,
+      simx: sim.x, simy: sim.y
+    }));
+    noteSave(true);
+    if (manual) {
+      var el2 = document.getElementById('saveStatus');
+      if (el2) { el2.classList.add('flash'); setTimeout(function () { el2.classList.remove('flash'); }, 1200); }
+    }
+    return true;
+  } catch (e) { noteSave(false); return false; }
+}
+function loadSave() {
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    var s = JSON.parse(raw);
+    if (!s || !s.furn || !s.needs || typeof s.totalMin !== 'number') return null;
+    return s;
+  } catch (e) { return null; }
+}
+
+/* ---------------- sim & queue ---------------- */
+var sim = { x: 5.5, y: 5.5 };
+var queue = [];           // action instances
+var cur = null;           // current instance being executed
+var away = false;         // at work
+var workPay = 0;
+var speed = 1, savedSpeed = 1;
+var mode = 'live';        // live | buy | build
+var placing = null;       // catalog entry being placed
+var hoverTile = null;
+var warned = {};
+var lastDaySeen = 1;
+var visitor = null;        // { def, x, y, path, phase:'enter'|'hangout'|'leave', stayUntil, nextChatAt, bubble, bubbleUntil }
+var pendingVisitor = null; // visitor def waiting at the door
+var pendingSince = 0;
+
+function addFriendSilent(id, amt) {
+  if (!state.friendships) state.friendships = { chen: 0, lam: 0, keung: 0 };
+  state.friendships[id] = clamp((state.friendships[id] || 0) + amt, 0, 100);
+}
+function addFriend(id, amt) {
+  if (!state.friendships) state.friendships = { chen: 0, lam: 0, keung: 0 };
+  var before = friendLevel(state.friendships[id] || 0);
+  state.friendships[id] = clamp((state.friendships[id] || 0) + amt, 0, 100);
+  var after = friendLevel(state.friendships[id]);
+  if (amt > 0 && after !== before && state.friendships[id] > 1) toast('💗 同' + visitorDef(id).name + '嘅關係升級：' + after + '！');
+}
+function scheduleNextVisitor(fromMin) {
+  state.nextVisitorAt = fromMin + 300 + Math.floor(Math.random() * 300); // 5–10 game hours later
+}
+function pickVisitorDef() {
+  var pool = VISITOR_DEFS.filter(function (d) { return d.id !== state.lastVisitorId; });
+  if (!pool.length) pool = VISITOR_DEFS;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function triggerDoorbell(def) {
+  if (visitor || pendingVisitor || away || !state) return;
+  pendingVisitor = def || pickVisitorDef();
+  pendingSince = state.totalMin;
+  state.lastVisitorId = pendingVisitor.id;
+  $('doorbellMsg').innerHTML = '<b>' + pendingVisitor.name + '</b>（' + pendingVisitor.desc + '）企喺門口：<br>「' + pendingVisitor.greet + '」';
+  $('doorbellBox').classList.remove('hidden');
+  toast('🔔 叮噹！' + pendingVisitor.name + '嚟咗串門，企喺門口等你開門。');
+}
+function inviteIn() {
+  if (!pendingVisitor) return;
+  var def = pendingVisitor;
+  pendingVisitor = null;
+  $('doorbellBox').classList.add('hidden');
+  visitor = { def: def, x: DOOR.x + 0.5, y: DOOR.y + 0.5, path: null, phase: 'enter', stayUntil: state.totalMin + 110, nextChatAt: state.totalMin + 18, bubble: '', bubbleUntil: 0, watchingTV: false, tvFurn: null, nextTvChatAt: 0 };
+  var p = findPath(DOOR.x, DOOR.y, [[6, 4], [5, 4], [6, 3]]);
+  visitor.path = p;
+  if (!p) { visitor.x = 6.5; visitor.y = 4.5; visitor.phase = 'hangout'; }
+  state.needs.social = clamp(state.needs.social + 4, 0, 100);
+  addFriend(def.id, 3);
+  toast('🚪 ' + def.name + '入咗屋！撳佢可以傾偈、請佢食嘢或者送佢走。');
+  updateVisitorBar();
+}
+function rejectVisitor() {
+  if (!pendingVisitor) return;
+  var def = pendingVisitor;
+  pendingVisitor = null;
+  $('doorbellBox').classList.add('hidden');
+  addFriend(def.id, -2);
+  toast(def.name + '：「唔緊要，下次先啦。」佢慢慢行返走咗。');
+  scheduleNextVisitor(state.totalMin);
+  save();
+}
+function visitorLeave(gift) {
+  if (!visitor || visitor.phase === 'leave') return;
+  visitor.watchingTV = false; visitor.tvFurn = null;
+  visitor.phase = 'leave';
+  var p = findPath(Math.floor(visitor.x), Math.floor(visitor.y), [[DOOR.x, DOOR.y]]);
+  visitor.path = p;
+  if (gift) toast('👋 ' + visitor.def.name + '：「今日好開心，下次再嚟！」' + visitor.def.gift);
+  if (!p) {
+    var gone2 = visitor.def.name;
+    visitor = null;
+    scheduleNextVisitor(state.totalMin);
+    toast(gone2 + '返咗屋企喇，下次再嚟串門。');
+    save();
+  }
+  updateVisitorBar();
+}
+function updateVisitorBar() {
+  var bar = $('visitorBar');
+  if (!visitor) { bar.classList.add('hidden'); return; }
+  var left = Math.max(0, Math.round(visitor.stayUntil - state.totalMin));
+  if (visitor.phase === 'leave') bar.textContent = '🏠 ' + visitor.def.name + '串門中（走緊啦）';
+  else if (visitor.phase === 'watchtv') bar.textContent = '📺 ' + visitor.def.name + '同阿悠一齊睇緊電視 · 仲會坐多約 ' + left + ' 分鐘 · 撳佢可以互動';
+  else if (visitor.phase === 'towatch') bar.textContent = '📺 ' + visitor.def.name + '行緊去電視前面坐低…';
+  else bar.textContent = '🏠 ' + visitor.def.name + '串門中 · 仲會坐多約 ' + left + ' 分鐘 · 撳佢可以互動（可以請佢一齊睇電視）';
+  bar.classList.remove('hidden');
+}
+function findTVFurn() {
+  var tvF = null;
+  state.furn.forEach(function (f) { if (f.t === 'bigtv') tvF = f; });
+  if (tvF) return tvF;
+  state.furn.forEach(function (f) { if (f.t === 'tv') tvF = f; });
+  return tvF;
+}
+function simWatchingTV() {
+  return !!(cur && cur.phase === 'perform' && (cur.id === 'watch' || cur.id === 'watch2'));
+}
+function simHeadingToTV() {
+  if (simWatchingTV()) return true;
+  if (cur && (cur.id === 'watch' || cur.id === 'watch2')) return true;
+  return queue.some(function (q) { return q.id === 'watch' || q.id === 'watch2'; });
+}
+function visitorReturnToHangout() {
+  if (!visitor || visitor.phase === 'leave') return;
+  visitor.watchingTV = false; visitor.tvFurn = null;
+  var spots = [[6, 4], [5, 4], [6, 3]];
+  var p = null;
+  for (var i = 0; i < spots.length; i++) { p = findPath(Math.floor(visitor.x), Math.floor(visitor.y), [spots[i]]); if (p) break; }
+  visitor.phase = 'back';
+  visitor.path = p;
+  if (!p) visitor.phase = 'hangout';
+  updateVisitorBar();
+}
+function startWatchTogether() {
+  if (!visitor || visitor.phase === 'leave') return;
+  if (visitor.phase === 'watchtv' || visitor.phase === 'towatch') { toast('📺 ' + visitor.def.name + '已經一齊睇緊電視啦。'); return; }
+  var tvF = findTVFurn();
+  if (!tvF) { toast('屋企冇電視喎，去購買模式買部電視先啦。', true); return; }
+  // visitor viewing spots: prefer the tile diagonally in front of the TV / next to the sofa, avoiding the sim's own stand tile
+  var spots = [[7, 4], [6, 4], [8, 4], [7, 5], [9, 5]];
+  var simStand = (cur && cur.stand) ? key(Math.floor(cur.stand.x), Math.floor(cur.stand.y)) : '';
+  var p = null;
+  for (var i = 0; i < spots.length; i++) {
+    if (key(spots[i][0], spots[i][1]) === simStand) continue;
+    if (Math.floor(visitor.x) === spots[i][0] && Math.floor(visitor.y) === spots[i][1]) { p = [[Math.floor(visitor.x), Math.floor(visitor.y)]]; break; }
+    p = findPath(Math.floor(visitor.x), Math.floor(visitor.y), [spots[i]]);
+    if (p) break;
+  }
+  visitor.tvFurn = tvF;
+  visitor.watchingTV = false;
+  visitor.phase = 'towatch';
+  visitor.path = p;
+  if (!p) { visitor.x = 7.5; visitor.y = 4.5; visitor.phase = 'watchtv'; visitor.watchingTV = true; }
+  visitor.stayUntil += 30;
+  visitor.nextTvChatAt = state.totalMin + 9;
+  visitor.bubble = '好呀，一齊睇電視！'; visitor.bubbleUntil = T + 4;
+  addFriend(visitor.def.id, 4);
+  // get the sim watching too, if not already
+  if (!simHeadingToTV()) {
+    enqueueAction(tvF.t === 'bigtv' ? 'watch2' : 'watch', tvF);
+    toast('📺 阿悠開電視，請' + visitor.def.name + '坐埋嚟一齊睇！');
+  } else {
+    toast('📺 ' + visitor.def.name + '坐埋嚟同阿悠一齊睇電視！');
+  }
+  updateVisitorBar(); updateHUD(true);
+}
+
+function furnTiles(f) {
+  var def = FURN[f.t], out = [];
+  for (var i = 0; i < def.w; i++) for (var j = 0; j < def.d; j++) out.push([f.x + i, f.y + j]);
+  return out;
+}
+function blockedSet() {
+  var s = {};
+  state.furn.forEach(function (f) {
+    if (!FURN[f.t].block) return;
+    furnTiles(f).forEach(function (t) { s[key(t[0], t[1])] = true; });
+  });
+  return s;
+}
+function furnAt(tx, ty) {
+  for (var i = 0; i < state.furn.length; i++) {
+    var f = state.furn[i], def = FURN[f.t];
+    if (tx >= f.x && tx < f.x + def.w && ty >= f.y && ty < f.y + def.d) return f;
+  }
+  return null;
+}
+function findPath(sx, sy, goals) {
+  var blocked = blockedSet(), goalSet = {};
+  goals.forEach(function (g) { goalSet[key(g[0], g[1])] = true; });
+  if (goalSet[key(sx, sy)]) return [[sx, sy]];
+  var prev = {}, seen = {}, q = [[sx, sy]];
+  seen[key(sx, sy)] = true;
+  var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  while (q.length) {
+    var c = q.shift(), ck = key(c[0], c[1]);
+    for (var i = 0; i < 4; i++) {
+      var nx = c[0] + dirs[i][0], ny = c[1] + dirs[i][1], nk = key(nx, ny);
+      if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS || seen[nk]) continue;
+      if (blocked[nk] && !goalSet[nk]) continue;
+      seen[nk] = true; prev[nk] = ck;
+      if (goalSet[nk]) {
+        var path = [[nx, ny]], k2 = nk;
+        while (prev[k2]) { var p = k2.split(','); path.unshift([+p[0], +p[1]]); k2 = prev[k2]; }
+        return path;
+      }
+      q.push([nx, ny]);
+    }
+  }
+  return null;
+}
+function goalsFor(f) {
+  var def = FURN[f.t], tiles = furnTiles(f), blocked = blockedSet(), out = [], seen = {};
+  if (def.selfTile) tiles.forEach(function (t) { out.push(t); });
+  tiles.forEach(function (t) {
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+      var nx = t[0] + d[0], ny = t[1] + d[1], k = key(nx, ny);
+      if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) return;
+      if (blocked[k] || seen[k]) return;
+      seen[k] = true; out.push([nx, ny]);
+    });
+  });
+  return out;
+}
+
+function enqueueAction(actionId, furn) {
+  var def = ACTIONS[actionId];
+  queue.push({ kind: 'act', id: actionId, def: def, furn: furn, phase: 'new', path: null, elapsed: 0, paid: false, stand: null });
+  refreshQueueUI();
+  // if a guest is over and the sim starts watching TV, the guest joins in
+  if ((actionId === 'watch' || actionId === 'watch2') && visitor && visitor.phase === 'hangout') {
+    startWatchTogether();
+  }
+}
+function enqueueMove(tx, ty) {
+  queue.push({ kind: 'move', label: '行過去', ch: '行', col: '#555', tx: tx, ty: ty, phase: 'new', path: null, elapsed: 0 });
+  refreshQueueUI();
+}
+function enqueueWork() {
+  queue.push({ kind: 'work', label: '返工', ch: '工', col: '#000080', phase: 'new', path: null, elapsed: 0 });
+  refreshQueueUI();
+}
+function cancelAt(idx) {
+  if (idx === 0 && cur) {
+    if (cur.kind === 'work' && away) { toast('返緊工，唔可以取消㗎。'); return; }
+    if (cur.def && cur.def.sleep) wakeSim();
+    cur = null;
+  }
+  queue.splice(idx, 1);
+  refreshQueueUI();
+}
+function startCurrent() {
+  cur = queue[0];
+  if (!cur) return;
+  var sx = Math.floor(sim.x), sy = Math.floor(sim.y), goals, path;
+  if (cur.kind === 'move') goals = [[cur.tx, cur.ty]];
+  else if (cur.kind === 'work') goals = [[DOOR.x, DOOR.y]];
+  else goals = goalsFor(cur.furn);
+  path = findPath(sx, sy, goals);
+  if (!path) {
+    toast('冇路行到過去喎，可能俾傢俬擋住咗。', true);
+    queue.shift(); cur = null; refreshQueueUI();
+    return;
+  }
+  cur.path = path; cur.phase = 'walk';
+  if (cur.kind === 'act') {
+    var g = path[path.length - 1];
+    cur.stand = { x: g[0] + 0.5, y: g[1] + 0.5 };
+  }
+}
+function wakeSim() {
+  if (cur && cur.stand) { sim.x = cur.stand.x; sim.y = cur.stand.y; }
+}
+function finishCurrent() {
+  var done = queue.shift();
+  if (done && done.def && done.def.endRoom) state.needs.room = clamp(state.needs.room + done.def.endRoom, 0, 100);
+  if (done && done.def && done.def.sleep) wakeSim();
+  cur = null;
+  refreshQueueUI();
+  save();
+}
+</script>
+<script>
+'use strict';
+/* ============================================================
+   Rendering (canvas, isometric)
+   ============================================================ */
+var cv = document.getElementById('game');
+var ctx = cv.getContext('2d');
+var T = 0; // render clock (seconds)
+
+function shade(hex, f) {
+  var n = parseInt(hex.slice(1), 16);
+  var r = clamp(Math.round(((n >> 16) & 255) * f), 0, 255);
+  var g = clamp(Math.round(((n >> 8) & 255) * f), 0, 255);
+  var b = clamp(Math.round((n & 255) * f), 0, 255);
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+function poly(pts, fill, stroke) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+}
+function lift(p, h) { return [p[0], p[1] - h]; }
+function boxFaces(x, y, w, d, h, cTop, cLeft, cRight, strokeIt) {
+  var a = pt(x, y), b = pt(x + w, y), c = pt(x + w, y + d), e = pt(x, y + d);
+  var aT = lift(a, h), bT = lift(b, h), cT = lift(c, h), eT = lift(e, h);
+  var st = strokeIt ? 'rgba(0,0,0,.28)' : null;
+  poly([e, c, cT, eT], cLeft, st);
+  poly([b, c, cT, bT], cRight, st);
+  poly([aT, bT, cT, eT], cTop, st);
+  return { aT: aT, bT: bT, cT: cT, eT: eT, a: a, b: b, c: c, e: e };
+}
+function roomTarget() {
+  var s = 42;
+  state.furn.forEach(function (f) {
+    if (f.t === 'plant') s += 12;
+    else if (f.t === 'lamp') s += 10;
+    else if (f.t === 'rug') s += 10;
+    else if (f.t === 'bigtv') s += 8;
+    else if (f.t === 'comfysofa') s += 8;
+    else if (f.t === 'bookshelf') s += 4;
+    else if (f.t === 'tv') s += 3;
+    else if (f.t === 'sofa') s += 3;
+  });
+  return clamp(s, 0, 100);
+}
+function moodAvg() {
+  var n = state.needs, s = n.hunger + n.energy + n.fun + n.social + n.hygiene + n.comfort + n.bladder + n.room;
+  return s / 8;
+}
+function moodInfo() {
+  var a = moodAvg();
+  if (a >= 65) return { lab: '心情：開心', col: '#27c24c', face: 3 };
+  if (a >= 48) return { lab: '心情：還好', col: '#8bc34a', face: 2 };
+  if (a >= 33) return { lab: '心情：唔多妥', col: '#e8a812', face: 1 };
+  return { lab: '心情：好差', col: '#e03c31', face: 0 };
+}
+function isRoom(x, y, rx, ry, rw, rd) { return x >= rx && x < rx + rw && y >= ry && y < ry + rd; }
+
+function drawFloor() {
+  var fl = FLOORS[state.floor];
+  for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++) {
+    var base = (fl.check && (x + y) % 2) ? fl.c2 : fl.c;
+    if (isRoom(x, y, 0, 0, 3, 3)) base = (x + y) % 2 ? '#a8c8d4' : '#bcd6de';        // bathroom tiles
+    else if (isRoom(x, y, 8, 0, 3, 3)) base = (x + y) % 2 ? '#cbb59a' : '#d8c3a6'; // kitchen tiles
+    var a = pt(x, y), b = pt(x + 1, y), c = pt(x + 1, y + 1), e = pt(x, y + 1);
+    poly([a, b, c, e], base, 'rgba(0,0,0,.13)');
+  }
+  // hover / placement highlight
+  if (hoverTile) {
+    var hx = hoverTile[0], hy = hoverTile[1];
+    var a2 = pt(hx, hy), b2 = pt(hx + 1, hy), c2 = pt(hx + 1, hy + 1), e2 = pt(hx, hy + 1);
+    var ok = mode !== 'buy' || !placing || canPlace(placing, hx, hy);
+    poly([a2, b2, c2, e2], ok ? 'rgba(255,255,120,.4)' : 'rgba(255,60,60,.45)');
+  }
+}
+function drawWindowScene(x1, x2) {
+  var bl = pt(x1, 0), br = pt(x2, 0);
+  var tl = lift(bl, WALL_H), tr = lift(br, WALL_H);
+  // inset frame
+  function inset(p, q, f) { return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; }
+  var cMid = [(tl[0] + br[0]) / 2, (tl[1] + br[1]) / 2];
+  function shrink(p) { return inset(p, cMid, 0.10); }
+  var q = [shrink(tl), shrink(tr), shrink(br), shrink(bl)];
+  ctx.save();
+  poly(q, null); ctx.clip();
+  var top = Math.min(q[0][1], q[1][1]), bot = Math.max(q[2][1], q[3][1]);
+  var left = Math.min(q[0][0], q[3][0]), right = Math.max(q[1][0], q[2][0]);
+  var sky = ctx.createLinearGradient(0, top, 0, bot);
+  sky.addColorStop(0, '#a8d8f2'); sky.addColorStop(1, '#d9eefb');
+  ctx.fillStyle = sky; ctx.fillRect(left, top, right - left, bot - top);
+  // opposite tong lau
+  ctx.fillStyle = '#c49a86'; ctx.fillRect(left + (right - left) * 0.08, top + (bot - top) * 0.34, (right - left) * 0.86, (bot - top) * 0.7);
+  ctx.fillStyle = '#a87c66'; ctx.fillRect(left + (right - left) * 0.08, top + (bot - top) * 0.34, (right - left) * 0.86, 5);
+  ctx.fillStyle = '#5d4a3e';
+  for (var r = 0; r < 3; r++) for (var cc = 0; cc < 6; cc++) {
+    ctx.fillRect(left + (right - left) * (0.14 + cc * 0.135), top + (bot - top) * (0.42 + r * 0.19), (right - left) * 0.075, (bot - top) * 0.11);
+  }
+  // laundry pole + clothes
+  var ly = top + (bot - top) * 0.24;
+  ctx.strokeStyle = '#666'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(left + 4, ly); ctx.lineTo(right - 4, ly + 4); ctx.stroke();
+  var cols = ['#e4572e', '#f2c14e', '#4f9dde', '#f6f0e6', '#7bc47f'];
+  for (var i = 0; i < 5; i++) {
+    var cx0 = left + (right - left) * (0.13 + i * 0.17), sway = Math.sin(T * 1.6 + i * 1.3) * 2;
+    ctx.fillStyle = cols[i];
+    ctx.fillRect(cx0 + sway, ly + 2 + i % 2, (right - left) * 0.105, (bot - top) * (0.16 + (i % 3) * 0.03));
+  }
+  ctx.restore();
+  poly(q, null, '#5a4632');
+  ctx.lineWidth = 3; ctx.strokeStyle = '#7a5c3e';
+  ctx.beginPath(); ctx.moveTo((q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2); ctx.lineTo((q[3][0] + q[2][0]) / 2, (q[3][1] + q[2][1]) / 2); ctx.stroke();
+  ctx.lineWidth = 1;
+}
+function drawWalls() {
+  var wc = WALLS[state.wall].c;
+  // back wall (y=0 edge), with window x 4..8
+  var segs = [[0, 4], [8, COLS]];
+  segs.forEach(function (sg) {
+    var bl = pt(sg[0], 0), br = pt(sg[1], 0);
+    poly([lift(bl, WALL_H), lift(br, WALL_H), br, bl], shade(wc, 0.94), 'rgba(0,0,0,.2)');
+  });
+  drawWindowScene(4, 8);
+  // wall caps + base line
+  var a = pt(0, 0), b = pt(COLS, 0);
+  poly([lift(a, WALL_H), lift(b, WALL_H), lift(b, WALL_H - 5), lift(a, WALL_H - 5)], shade(wc, 1.06));
+  // left wall (x=0 edge)
+  var c = pt(0, ROWS);
+  poly([lift(a, WALL_H), lift(c, WALL_H), c, a], shade(wc, 0.78), 'rgba(0,0,0,.2)');
+  poly([lift(a, WALL_H), lift(c, WALL_H), lift(c, WALL_H - 5), lift(a, WALL_H - 5)], shade(wc, 0.88));
+  // calendar poster on left wall
+  var p1 = lift(pt(0, 4.6), 62), p2 = lift(pt(0, 5.9), 62), p3 = lift(pt(0, 5.9), 26), p4 = lift(pt(0, 4.6), 26);
+  poly([p1, p2, p3, p4], '#f6efdd', 'rgba(0,0,0,.3)');
+  var h1 = lift(pt(0, 4.6), 62), h2 = lift(pt(0, 5.9), 62), h3 = lift(pt(0, 5.9), 52), h4 = lift(pt(0, 4.6), 52);
+  poly([h1, h2, h3, h4], '#c23b2e');
+}
+function drawPartitions() {
+  // bathroom low partitions (gap at x=3,y=2 for the door)
+  var col = '#8fa8ad';
+  [[3, 0], [3, 1]].forEach(function (t) {
+    var x = t[0], y = t[1];
+    var a = pt(x, y), b = pt(x, y + 1);
+    poly([lift(a, 46), lift(b, 46), b, a], shade(col, 0.9), 'rgba(0,0,0,.25)');
+  });
+  [[0, 3], [1, 3]].forEach(function (t) {
+    var x = t[0], y = t[1];
+    var a = pt(x, y), b = pt(x + 1, y);
+    poly([lift(a, 46), lift(b, 46), b, a], shade(col, 1.0), 'rgba(0,0,0,.25)');
+  });
+}
+function drawDoor() {
+  var cx = pt(DOOR.x + 0.5, DOOR.y + 1);
+  ctx.fillStyle = '#7a5c3e';
+  ctx.fillRect(cx[0] - 26, cx[1] - 66, 6, 62);
+  ctx.fillRect(cx[0] + 20, cx[1] - 66, 6, 62);
+  ctx.fillRect(cx[0] - 26, cx[1] - 70, 52, 7);
+  ctx.fillStyle = '#a33b32';
+  var a = pt(DOOR.x, DOOR.y), b = pt(DOOR.x + 1, DOOR.y), c = pt(DOOR.x + 1, DOOR.y + 1), e = pt(DOOR.x, DOOR.y + 1);
+  poly([a, b, c, e], '#a33b32', 'rgba(0,0,0,.3)');
+  ctx.fillStyle = '#f2c14e';
+  ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
+  var cc = pt(DOOR.x + 0.5, DOOR.y + 0.55);
+  ctx.fillText('福', cc[0], cc[1] + 3);
+}
+function textAt(txt, wx, wy, h, size, col, bold) {
+  var p = pt(wx, wy);
+  ctx.font = (bold ? 'bold ' : '') + size + 'px "Microsoft JhengHei", sans-serif';
+  ctx.textAlign = 'center'; ctx.fillStyle = col;
+  ctx.fillText(txt, p[0], p[1] - h);
+}
+function drawFurniture(f) {
+  var x = f.x, y = f.y;
+  switch (f.t) {
+    case 'bed': {
+      boxFaces(x, y, 1, 2, 13, '#e8e4da', '#c9c2b2', '#d8d2c2', true);
+      boxFaces(x + 0.06, y + 0.55, 0.88, 1.38, 17, '#4f7ec2', '#3d639c', '#456fae');
+      boxFaces(x + 0.14, y + 0.1, 0.72, 0.4, 19, '#ffffff', '#e2e2e2', '#ededed');
+      break;
+    }
+    case 'fridge':
+      boxFaces(x + 0.08, y + 0.08, 0.84, 0.84, 62, '#eef1f3', '#c3c9cd', '#dde1e4', true);
+      var fp = pt(x + 0.92, y + 0.5);
+      ctx.strokeStyle = '#8a9298'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(fp[0], fp[1] - 46); ctx.lineTo(fp[0], fp[1] - 30); ctx.stroke(); ctx.lineWidth = 1;
+      break;
+    case 'stove': {
+      var sf = boxFaces(x + 0.05, y + 0.05, 0.9, 0.9, 30, '#3c4043', '#585d61', '#4a4f53', true);
+      ctx.fillStyle = '#15181a';
+      [[0.3, 0.3], [0.68, 0.62]].forEach(function (o) {
+        var bp = pt(x + o[0], y + o[1]);
+        ctx.beginPath(); ctx.ellipse(bp[0], bp[1] - 30, 7, 3.5, 0, 0, 7); ctx.fill();
+      });
+      break;
+    }
+    case 'counter': boxFaces(x + 0.04, y + 0.04, 0.92, 0.92, 30, '#cbb59a', '#a3865f', '#b59672', true); break;
+    case 'sink': {
+      boxFaces(x + 0.1, y + 0.1, 0.8, 0.8, 26, '#f4f6f7', '#ccd2d5', '#e2e7ea', true);
+      var sp = pt(x + 0.5, y + 0.5);
+      ctx.fillStyle = '#aeb8bc'; ctx.beginPath(); ctx.ellipse(sp[0], sp[1] - 26, 10, 5, 0, 0, 7); ctx.fill();
+      break;
+    }
+    case 'toilet': {
+      boxFaces(x + 0.22, y + 0.06, 0.56, 0.3, 34, '#eef1f2', '#ccd2d5', '#dde3e6', true);
+      boxFaces(x + 0.18, y + 0.34, 0.64, 0.56, 15, '#f7f9fa', '#d5dbde', '#e6ebed', true);
+      var tp = pt(x + 0.5, y + 0.62);
+      ctx.fillStyle = '#c3cbce'; ctx.beginPath(); ctx.ellipse(tp[0], tp[1] - 15, 11, 5.5, 0, 0, 7); ctx.fill();
+      break;
+    }
+    case 'shower': {
+      var a = pt(x, y), b = pt(x + 1, y), c = pt(x + 1, y + 1), e = pt(x, y + 1);
+      poly([a, b, c, e], '#9fc3cf', 'rgba(0,0,0,.25)');
+      poly([lift(a, 72), lift(b, 72), b, a], 'rgba(190,225,238,.4)', 'rgba(90,120,130,.6)');
+      poly([lift(a, 72), lift(e, 72), e, a], 'rgba(170,215,232,.4)', 'rgba(90,120,130,.6)');
+      var hp = pt(x + 0.5, y + 0.18);
+      ctx.fillStyle = '#7e8b90'; ctx.beginPath(); ctx.ellipse(hp[0], hp[1] - 66, 8, 4, 0, 0, 7); ctx.fill();
+      if (cur && cur.phase === 'perform' && cur.furn === f) {
+        ctx.strokeStyle = 'rgba(90,170,230,.85)'; ctx.lineWidth = 2;
+        for (var i = 0; i < 7; i++) {
+          var dx = ((i * 37 + Math.floor(T * 9) * 13) % 30) - 15;
+          var dy = ((i * 23 + Math.floor(T * 9) * 17) % 26);
+          ctx.beginPath(); ctx.moveTo(hp[0] + dx, hp[1] - 58 + dy); ctx.lineTo(hp[0] + dx - 2, hp[1] - 48 + dy); ctx.stroke();
+        }
+        ctx.lineWidth = 1;
+      }
+      break;
+    }
+    case 'sofa': case 'comfysofa': {
+      var base = f.t === 'sofa' ? '#8a5a44' : '#5b7fa6';
+      boxFaces(x + 0.04, y + 0.3, 1.92, 0.66, 17, shade(base, 1.12), shade(base, 0.8), shade(base, 0.95), true);
+      boxFaces(x + 0.04, y + 0.02, 1.92, 0.3, 36, shade(base, 1.05), shade(base, 0.75), shade(base, 0.9), true);
+      break;
+    }
+    case 'tv': case 'bigtv': {
+      var big = f.t === 'bigtv';
+      boxFaces(x + 0.15, y + 0.3, 0.7, 0.5, 14, '#6e5136', '#543d28', '#63482f', true);
+      var sc = boxFaces(x + 0.06, y + 0.14, 0.88, 0.3, big ? 46 : 40, '#2b2f33', '#1d2023', '#24282c', true);
+      var watching = (cur && cur.phase === 'perform' && cur.furn === f) || (typeof visitor !== 'undefined' && visitor && visitor.watchingTV && visitor.tvFurn === f);
+      var scr = [sc.eT, sc.cT, sc.c, sc.e];
+      if (watching) {
+        var hue = Math.floor(T * 2) % 3;
+        poly(scr, ['#d96b4f', '#4f9dde', '#7bc47f'][hue]);
+        ctx.fillStyle = 'rgba(255,255,255,.35)';
+        ctx.fillRect(scr[0][0], (scr[0][1] + scr[3][1]) / 2 - 2, scr[1][0] - scr[0][0], 3);
+      } else poly(scr, '#31435c');
+      break;
+    }
+    case 'phone': {
+      boxFaces(x + 0.2, y + 0.2, 0.6, 0.6, 24, '#8a6a48', '#6e5439', '#7d6040', true);
+      boxFaces(x + 0.3, y + 0.3, 0.4, 0.4, 30, '#c23b2e', '#9c2d23', '#ad3429');
+      break;
+    }
+    case 'bookshelf': {
+      var bf = boxFaces(x + 0.06, y + 0.06, 0.88, 0.5, 60, '#8a6a48', '#6e5439', '#7d6040', true);
+      var bookCols = ['#c2571b', '#4f9dde', '#7bc47f', '#c23b2e', '#f2c14e', '#7d4fa6'];
+      for (var r2 = 0; r2 < 3; r2++) for (var i2 = 0; i2 < 5; i2++) {
+        var bp2 = [bf.e[0] + (bf.c[0] - bf.e[0]) * (0.12 + i2 * 0.17), bf.e[1] + (bf.c[1] - bf.e[1]) * (0.12 + i2 * 0.17) - 14 - r2 * 17];
+        ctx.fillStyle = bookCols[(r2 * 5 + i2) % 6];
+        ctx.fillRect(bp2[0] - 2, bp2[1] - 9, 5, 11);
+      }
+      break;
+    }
+    case 'plant': {
+      boxFaces(x + 0.28, y + 0.28, 0.44, 0.44, 13, '#c96f4a', '#a5573a', '#b86340', true);
+      var pp = pt(x + 0.5, y + 0.5);
+      ctx.fillStyle = '#3f9142';
+      [[0, -26, 13], [-11, -19, 10], [11, -19, 10], [0, -36, 9]].forEach(function (o) {
+        ctx.beginPath(); ctx.arc(pp[0] + o[0], pp[1] + o[1], o[2], 0, 7); ctx.fill();
+      });
+      ctx.fillStyle = '#357a38'; ctx.beginPath(); ctx.arc(pp[0] - 5, pp[1] - 24, 8, 0, 7); ctx.fill();
+      break;
+    }
+    case 'lamp': {
+      var lp = pt(x + 0.5, y + 0.5);
+      var hr = hourFloat();
+      if (hr >= 18 || hr < 7) {
+        var gr = ctx.createRadialGradient(lp[0], lp[1] - 40, 4, lp[0], lp[1] - 40, 52);
+        gr.addColorStop(0, 'rgba(255,214,120,.5)'); gr.addColorStop(1, 'rgba(255,214,120,0)');
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(lp[0], lp[1] - 40, 52, 0, 7); ctx.fill();
+      }
+      ctx.strokeStyle = '#5a4632'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(lp[0], lp[1]); ctx.lineTo(lp[0], lp[1] - 38); ctx.stroke(); ctx.lineWidth = 1;
+      poly([[lp[0] - 10, lp[1] - 38], [lp[0] + 10, lp[1] - 38], [lp[0] + 6, lp[1] - 50], [lp[0] - 6, lp[1] - 50]], '#f2c14e', 'rgba(0,0,0,.3)');
+      break;
+    }
+    case 'rug': {
+      var a3 = pt(x + 0.08, y + 0.08), b3 = pt(x + 1.92, y + 0.08), c3 = pt(x + 1.92, y + 1.92), e3 = pt(x + 0.08, y + 1.92);
+      poly([a3, b3, c3, e3], '#a63d40', 'rgba(0,0,0,.2)');
+      var a4 = pt(x + 0.3, y + 0.3), b4 = pt(x + 1.7, y + 0.3), c4 = pt(x + 1.7, y + 1.7), e4 = pt(x + 0.3, y + 1.7);
+      poly([a4, b4, c4, e4], '#c05a54');
+      break;
+    }
+    case 'dumbbell': {
+      var dp = pt(x + 0.5, y + 0.5);
+      ctx.fillStyle = '#5b7a52';
+      ctx.beginPath(); ctx.ellipse(dp[0], dp[1] - 1, 21, 8, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#222'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(dp[0] - 15, dp[1] - 7); ctx.lineTo(dp[0] + 15, dp[1] - 7); ctx.stroke();
+      ctx.fillStyle = '#2b2f33';
+      ctx.beginPath(); ctx.arc(dp[0] - 17, dp[1] - 7, 7.5, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(dp[0] + 17, dp[1] - 7, 7.5, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(dp[0] - 11, dp[1] - 7, 5.5, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(dp[0] + 11, dp[1] - 7, 5.5, 0, 7); ctx.fill();
+      ctx.lineWidth = 1;
+      break;
+    }
+    case 'easel': {
+      var ep = pt(x + 0.5, y + 0.5);
+      ctx.strokeStyle = '#7a5c3e'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(ep[0], ep[1] - 54); ctx.lineTo(ep[0] - 13, ep[1]); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ep[0], ep[1] - 54); ctx.lineTo(ep[0] + 13, ep[1]); ctx.stroke();
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#f6f0e6'; ctx.fillRect(ep[0] - 15, ep[1] - 56, 30, 34);
+      ctx.strokeStyle = '#8a6a48'; ctx.strokeRect(ep[0] - 15, ep[1] - 56, 30, 34);
+      ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.arc(ep[0] + 6, ep[1] - 47, 5, 0, 7); ctx.fill();
+      ctx.fillStyle = '#7bc47f'; ctx.beginPath(); ctx.ellipse(ep[0] - 2, ep[1] - 26, 12, 5, 0, 0, 7); ctx.fill();
+      break;
+    }
+    case 'toolbox': {
+      boxFaces(x + 0.18, y + 0.28, 0.64, 0.44, 16, '#c23b2e', '#9c2d23', '#ad3429', true);
+      var cp = pt(x + 0.5, y + 0.5);
+      ctx.strokeStyle = '#444'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cp[0], cp[1] - 15, 7, Math.PI, 0); ctx.stroke();
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#f2c14e'; ctx.fillRect(cp[0] - 8, cp[1] - 12, 16, 3);
+      break;
+    }
+  }
+}
+function drawFace(cx, cy, r, face) {
+  ctx.fillStyle = '#f2c094';
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
+  ctx.fillStyle = '#5a3a22';
+  ctx.beginPath(); ctx.arc(cx, cy - r * 0.35, r * 1.02, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+  ctx.fillStyle = '#222';
+  ctx.beginPath(); ctx.arc(cx - r * 0.34, cy + r * 0.05, r * 0.1, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + r * 0.34, cy + r * 0.05, r * 0.1, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#7a4a21'; ctx.lineWidth = Math.max(1.4, r * 0.13);
+  ctx.beginPath();
+  if (face === 3) ctx.arc(cx, cy + r * 0.28, r * 0.42, 0.15 * Math.PI, 0.85 * Math.PI);
+  else if (face === 2) ctx.arc(cx, cy + r * 0.3, r * 0.36, 0.2 * Math.PI, 0.8 * Math.PI);
+  else if (face === 1) { ctx.moveTo(cx - r * 0.3, cy + r * 0.48); ctx.lineTo(cx + r * 0.3, cy + r * 0.48); }
+  else ctx.arc(cx, cy + r * 0.78, r * 0.34, 1.15 * Math.PI, 1.85 * Math.PI);
+  ctx.stroke(); ctx.lineWidth = 1;
+}
+function drawSim() {
+  if (away) return;
+  var sleeping = cur && cur.phase === 'perform' && cur.def && cur.def.sleep;
+  var showering = cur && cur.phase === 'perform' && cur.id === 'shower';
+  var walking = cur && cur.phase === 'walk';
+  var mi = moodInfo();
+  if (sleeping) {
+    var bed = cur.furn, bp = pt(bed.x + 0.5, bed.y + 1.05);
+    ctx.fillStyle = '#3a6db0';
+    ctx.strokeStyle = '#3a6db0'; ctx.lineWidth = 13; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(bp[0] + 8, bp[1] - 22); ctx.lineTo(bp[0] - 14, bp[1] - 12); ctx.stroke();
+    ctx.lineWidth = 1;
+    drawFace(bp[0] + 13, bp[1] - 27, 8.5, 2);
+    ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+    for (var i = 0; i < 3; i++) {
+      var ph = (T * 0.7 + i * 0.33) % 1;
+      ctx.fillStyle = 'rgba(40,60,120,' + (1 - ph) + ')';
+      ctx.fillText('Z', bp[0] + 22 + ph * 10, bp[1] - 40 - ph * 16);
+    }
+  } else {
+    var p = pt(sim.x, sim.y);
+    var bob = walking ? Math.abs(Math.sin(T * 11)) * 3 : Math.sin(T * 2) * 0.8;
+    ctx.fillStyle = 'rgba(0,0,0,.25)';
+    ctx.beginPath(); ctx.ellipse(p[0], p[1] + 2, 13, 5, 0, 0, 7); ctx.fill();
+    // legs
+    ctx.strokeStyle = '#3c4a63'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    var lp1 = walking ? Math.sin(T * 11) * 5 : 0;
+    ctx.beginPath(); ctx.moveTo(p[0] - 3, p[1] - 14 - bob * 0.3); ctx.lineTo(p[0] - 4 + lp1, p[1]); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p[0] + 3, p[1] - 14 - bob * 0.3); ctx.lineTo(p[0] + 4 - lp1, p[1]); ctx.stroke();
+    // body
+    ctx.fillStyle = '#2e8f86';
+    ctx.beginPath();
+    var bx = p[0], by = p[1] - 34 - bob;
+    if (ctx.roundRect) ctx.roundRect(bx - 9, by, 18, 22, 6); else ctx.rect(bx - 9, by, 18, 22);
+    ctx.fill();
+    drawFace(bx, by - 9, 9.5, mi.face);
+    // plumbob
+    var pbY = by - 34 + Math.sin(T * 2.4) * 2.5, sq = Math.abs(Math.cos(T * 2.2)) * 0.7 + 0.3;
+    ctx.fillStyle = mi.col;
+    ctx.beginPath();
+    ctx.moveTo(bx, pbY - 8); ctx.lineTo(bx + 6 * sq, pbY); ctx.lineTo(bx, pbY + 8); ctx.lineTo(bx - 6 * sq, pbY);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.3)'; ctx.stroke();
+    ctx.lineWidth = 1;
+  }
+  // progress bar while performing
+  if (cur && cur.phase === 'perform' && cur.def) {
+    var pp2 = pt(sim.x, sim.y);
+    var w = 46, pct = clamp(cur.elapsed / cur.def.dur, 0, 1);
+    var gx = sleeping ? pt(cur.furn.x + 0.5, cur.furn.y + 1)[0] : pp2[0];
+    var gy = (sleeping ? pt(cur.furn.x + 0.5, cur.furn.y + 1)[1] : pp2[1]) - 92;
+    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(gx - w / 2 - 1, gy - 1, w + 2, 8);
+    ctx.fillStyle = '#2fa84f'; ctx.fillRect(gx - w / 2, gy, w * pct, 6);
+    ctx.strokeStyle = '#444'; ctx.strokeRect(gx - w / 2 - 1, gy - 1, w + 2, 8);
+    ctx.font = '11px "Microsoft JhengHei", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+    ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 3;
+    ctx.fillText(cur.def.label, gx, gy - 5);
+    ctx.shadowBlur = 0;
+  }
+  if (showering) { /* water drawn in furniture pass */ }
+}
+function drawVisitor() {
+  if (!visitor) return;
+  var p = pt(visitor.x, visitor.y);
+  var walking = visitor.path && visitor.path.length;
+  var bob = walking ? Math.abs(Math.sin(T * 11 + 2)) * 3 : Math.sin(T * 2 + 1) * 0.8;
+  ctx.fillStyle = 'rgba(0,0,0,.25)';
+  ctx.beginPath(); ctx.ellipse(p[0], p[1] + 2, 13, 5, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#4a3b30'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  var lp1 = walking ? Math.sin(T * 11 + 2) * 5 : 0;
+  ctx.beginPath(); ctx.moveTo(p[0] - 3, p[1] - 14 - bob * 0.3); ctx.lineTo(p[0] - 4 + lp1, p[1]); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(p[0] + 3, p[1] - 14 - bob * 0.3); ctx.lineTo(p[0] + 4 - lp1, p[1]); ctx.stroke();
+  ctx.fillStyle = visitor.def.shirt;
+  ctx.beginPath();
+  var bx = p[0], by = p[1] - 34 - bob;
+  if (ctx.roundRect) ctx.roundRect(bx - 9, by, 18, 22, 6); else ctx.rect(bx - 9, by, 18, 22);
+  ctx.fill();
+  // face with visitor's own skin / hair colours
+  ctx.fillStyle = visitor.def.skin;
+  ctx.beginPath(); ctx.arc(bx, by - 9, 9.5, 0, 7); ctx.fill();
+  ctx.fillStyle = visitor.def.hairCol;
+  ctx.beginPath(); ctx.arc(bx, by - 12.3, 9.7, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+  ctx.fillStyle = '#222';
+  ctx.beginPath(); ctx.arc(bx - 3.2, by - 8.5, 1, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(bx + 3.2, by - 8.5, 1, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#7a4a21'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(bx, by - 6.2, 3.4, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+  ctx.lineWidth = 1;
+  // name tag
+  ctx.font = 'bold 11px "Microsoft JhengHei", sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(255,255,225,.92)';
+  var nw = ctx.measureText(visitor.def.name).width + 10;
+  ctx.fillRect(bx - nw / 2, by - 40, nw, 15);
+  ctx.strokeStyle = '#555'; ctx.strokeRect(bx - nw / 2, by - 40, nw, 15);
+  ctx.fillStyle = '#111'; ctx.fillText(visitor.def.name, bx, by - 29);
+  // chat bubble
+  if (visitor.bubble && T < visitor.bubbleUntil) {
+    ctx.font = '12px "Microsoft JhengHei", sans-serif';
+    var bw = Math.min(240, ctx.measureText(visitor.bubble).width + 16);
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(bx - bw / 2, by - 68, bw, 22, 7); else ctx.rect(bx - bw / 2, by - 68, bw, 22);
+    ctx.fill(); ctx.strokeStyle = '#555'; ctx.stroke();
+    ctx.fillStyle = '#111'; ctx.fillText(visitor.bubble, bx, by - 53, bw - 10);
+  }
+}
+function render() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  // outer ground (pavement around the flat)
+  var g1 = pt(-2.5, -1.5), g2 = pt(COLS + 2.5, -1.5), g3 = pt(COLS + 2.5, ROWS + 2), g4 = pt(-2.5, ROWS + 2);
+  poly([g1, g2, g3, g4], '#5b7a52');
+  poly([pt(-2.5, -1.5), pt(COLS + 2.5, -1.5), pt(COLS + 2.5, ROWS + 2), pt(-2.5, ROWS + 2)], null, 'rgba(0,0,0,.15)');
+  drawFloor();
+  drawWalls();
+  drawPartitions();
+  drawDoor();
+  // depth-sorted furniture + sim + visitor
+  var items = state.furn.map(function (f) { return { s: f.x + f.y + FURN[f.t].w + FURN[f.t].d, f: f }; });
+  var chars = [];
+  if (!away) chars.push({ s: Math.floor(sim.x) + Math.floor(sim.y) + 1.4, draw: drawSim });
+  if (visitor) chars.push({ s: Math.floor(visitor.x) + Math.floor(visitor.y) + 1.4, draw: drawVisitor });
+  chars.sort(function (a, b) { return a.s - b.s; });
+  var ci = 0;
+  items.sort(function (a, b) { return a.s - b.s; });
+  items.forEach(function (it) {
+    while (ci < chars.length && chars[ci].s <= it.s) { chars[ci].draw(); ci++; }
+    drawFurniture(it.f);
+  });
+  while (ci < chars.length) { chars[ci].draw(); ci++; }
+  // placement ghost
+  if (mode === 'buy' && placing && hoverTile) {
+    var hx = hoverTile[0], hy = hoverTile[1], def = FURN[placing.t];
+    if (hx + def.w <= COLS && hy + def.d <= ROWS) {
+      ctx.save(); ctx.globalAlpha = 0.55;
+      drawFurniture({ t: placing.t, x: hx, y: hy });
+      ctx.restore();
+    }
+  }
+}
+
+/* ============================================================
+   Game logic
+   ============================================================ */
+function roomEase(dtMin) {
+  var target = roomTarget(), r = state.needs.room;
+  var diff = target - r, step = clamp(diff, -0.03 * dtMin, 0.03 * dtMin);
+  state.needs.room = clamp(r + step, 0, 100);
+}
+function decayNeeds(dtMin, factor) {
+  NEEDS.forEach(function (nd) {
+    if (nd.k === 'room') return;
+    var sleeping = cur && cur.phase === 'perform' && cur.def && cur.def.sleep;
+    if (nd.k === 'energy' && sleeping) return;
+    var f = factor * (sleeping && nd.k === 'hunger' ? 0.55 : 1);
+    state.needs[nd.k] = clamp(state.needs[nd.k] - DECAY[nd.k] * dtMin * f, 0, 100);
+  });
+  roomEase(dtMin);
+  // warnings
+  NEEDS.forEach(function (nd) {
+    var v = state.needs[nd.k];
+    if (v < 25 && !warned[nd.k]) { warned[nd.k] = true; toast('⚠ ' + nd.warn, true); }
+    else if (v > 45) warned[nd.k] = false;
+  });
+  if (state.needs.bladder <= 0.01) {
+    state.needs.bladder = 55;
+    state.needs.hygiene = clamp(state.needs.hygiene - 25, 0, 100);
+    toast('💦 唔好意思…瀨咗出嚟，要即刻沖涼換衫。', true);
+  }
+}
+function performStep(dtMin) {
+  var def = cur.def;
+  for (var k in def.rate) state.needs[k] = clamp(state.needs[k] + def.rate[k] * dtMin, 0, 100);
+  if (def.skill) {
+    if (!state.skills) state.skills = emptySkills();
+    var sb = skillLevel(def.skill);
+    state.skills[def.skill] = clamp((state.skills[def.skill] || 0) + (def.skillRate || 0.6) * dtMin, 0, 1000);
+    var sa = skillLevel(def.skill);
+    if (sa > sb) toast('🎓 ' + skillName(def.skill) + '技能升到第 ' + sa + ' 級！' + (sa >= 10 ? '（滿級！）' : ''));
+  }
+  cur.elapsed += dtMin;
+  if (state.needs[def.need] >= 99.5 || cur.elapsed >= def.dur) finishCurrent();
+}
+function stepGame(dtMin) {
+  if (!state) return;
+  state.totalMin += dtMin;
+  var d = dayOf();
+  if (d !== lastDaySeen) {
+    lastDaySeen = d;
+    toast('🌅 第 ' + d + ' 日（星期' + WEEK[weekdayIdx()] + '）— 新一日，新開始！');
+  }
+  if (away) {
+    decayNeeds(dtMin, 0.55);
+    var endMin = (d - 1) * 1440 + 17 * 60;
+    if (state.totalMin >= endMin) {
+      away = false;
+      state.money += workPay;
+      state.lastWorkDay = d;
+      sim.x = DOOR.x + 0.5; sim.y = DOOR.y + 0.5;
+      document.getElementById('awayBadge').classList.add('hidden');
+      var sal = CAREER[(state.jobLevel || 1) - 1].salary;
+      toast('🏠 返到屋企！今日人工 $' + sal + ' − 車費 $20 = 實收 $' + workPay + '。');
+      if (state.jobLevel < CAREER.length && meetsReq(CAREER[state.jobLevel].req)) {
+        state.jobLevel++;
+        toast('🎉 升職！阿悠升做「' + CAREER[state.jobLevel - 1].title + '」，聽日開始人工 $' + CAREER[state.jobLevel - 1].salary + '/日！');
+      }
+      finishCurrent();
+      updateHUD(true);
+      save();
+    }
+    return;
+  }
+  // ---- visitors: doorbell, hangout, leaving ----
+  if (pendingVisitor && state.totalMin - pendingSince > 45) {
+    var pv = pendingVisitor; pendingVisitor = null;
+    document.getElementById('doorbellBox').classList.add('hidden');
+    toast(pv.name + '等咗好耐冇人開門，行開咗喇。');
+    scheduleNextVisitor(state.totalMin);
+  }
+  if (!visitor && !pendingVisitor && state.nextVisitorAt && state.totalMin >= state.nextVisitorAt) {
+    var hr = hourFloat();
+    if (hr >= 9 && hr < 21) triggerDoorbell();
+    else state.nextVisitorAt = state.totalMin + 60;
+  }
+  if (visitor && visitor.phase === 'hangout') {
+    state.needs.social = clamp(state.needs.social + 0.55 * dtMin, 0, 100);
+    state.needs.fun = clamp(state.needs.fun + 0.18 * dtMin, 0, 100);
+    addFriendSilent(visitor.def.id, 0.022 * dtMin);
+    if (state.totalMin >= visitor.nextChatAt) {
+      visitor.nextChatAt = state.totalMin + 22 + Math.random() * 14;
+      var line = visitor.def.lines[Math.floor(Math.random() * visitor.def.lines.length)];
+      visitor.bubble = line.replace(/^[^：]+：「/, '').replace(/」$/, '');
+      visitor.bubbleUntil = T + 5;
+      toast(line);
+    }
+    if (state.totalMin >= visitor.stayUntil) visitorLeave(true);
+  }
+  if (visitor && visitor.phase === 'watchtv') {
+    var together = simWatchingTV();
+    if (together) {
+      // watching together: social + fun rise faster than watching alone, friendship grows faster too
+      state.needs.social = clamp(state.needs.social + 0.75 * dtMin, 0, 100);
+      state.needs.fun = clamp(state.needs.fun + 0.30 * dtMin, 0, 100);
+      state.needs.comfort = clamp(state.needs.comfort + 0.10 * dtMin, 0, 100);
+      addFriendSilent(visitor.def.id, 0.05 * dtMin);
+    } else {
+      state.needs.social = clamp(state.needs.social + 0.3 * dtMin, 0, 100);
+      addFriendSilent(visitor.def.id, 0.02 * dtMin);
+      // the sim has stopped watching and isn't coming back to the TV: guest drifts back to the living room
+      if (!simHeadingToTV()) visitorReturnToHangout();
+    }
+    if (visitor && visitor.phase === 'watchtv' && state.totalMin >= visitor.nextTvChatAt) {
+      visitor.nextTvChatAt = state.totalMin + 16 + Math.random() * 12;
+      var tline = TV_LINES[Math.floor(Math.random() * TV_LINES.length)];
+      visitor.bubble = tline; visitor.bubbleUntil = T + 5;
+      toast(visitor.def.name + '：「' + tline + '」');
+    }
+    if (visitor && state.totalMin >= visitor.stayUntil) visitorLeave(true);
+  }
+  decayNeeds(dtMin, 1);
+  if (!cur && queue.length) startCurrent();
+  if (!cur) return;
+  if (cur.phase === 'walk') return; // movement handled in real-time update
+  if (cur.phase === 'perform') performStep(dtMin);
+}
+function moveChar(ch, dt) {
+  if (!ch.path || ch.path.length === 0) return true;
+  var target = ch.path[0];
+  var txp = target[0] + 0.5, typ = target[1] + 0.5;
+  var dx = txp - ch.x, dy = typ - ch.y;
+  var dist = Math.sqrt(dx * dx + dy * dy);
+  var step = 2.3 * dt;
+  if (dist <= step) {
+    ch.x = txp; ch.y = typ; ch.path.shift();
+    return ch.path.length === 0;
+  }
+  ch.x += dx / dist * step; ch.y += dy / dist * step;
+  return false;
+}
+function updateReal(dt) {
+  // visitor movement runs even while the main sim is idle
+  if (visitor && visitor.path && visitor.path.length) {
+    if (moveChar(visitor, dt)) {
+      if (visitor.phase === 'enter') { visitor.phase = 'hangout'; visitor.bubble = '多謝你招呼我呀！'; visitor.bubbleUntil = T + 4; updateVisitorBar(); }
+      else if (visitor.phase === 'towatch') { visitor.phase = 'watchtv'; visitor.watchingTV = true; visitor.bubble = '呢個台幾好睇喎！'; visitor.bubbleUntil = T + 4; updateVisitorBar(); }
+      else if (visitor.phase === 'back') { visitor.phase = 'hangout'; updateVisitorBar(); }
+      else if (visitor.phase === 'leave') {
+        var gone = visitor.def.name;
+        visitor = null;
+        scheduleNextVisitor(state.totalMin);
+        toast(gone + '返咗屋企喇，下次再嚟串門。');
+        updateVisitorBar(); save();
+      }
+    }
+  }
+  if (!cur || cur.phase !== 'walk' || away) return;
+  if (!cur.path || cur.path.length === 0) { arriveCurrent(); return; }
+  var target = cur.path[0];
+  var txp = target[0] + 0.5, typ = target[1] + 0.5;
+  var dx = txp - sim.x, dy = typ - sim.y;
+  var dist = Math.sqrt(dx * dx + dy * dy);
+  var spd = (2.1 + speed * 0.45) * (state.needs.energy < 12 ? 0.55 : 1);
+  var step = spd * dt;
+  if (dist <= step) {
+    sim.x = txp; sim.y = typ; cur.path.shift();
+    if (cur.path.length === 0) arriveCurrent();
+  } else {
+    sim.x += dx / dist * step; sim.y += dy / dist * step;
+  }
+}
+function arriveCurrent() {
+  if (cur.kind === 'move') { finishCurrent(); return; }
+  if (cur.kind === 'work') {
+    if (visitor) { toast(visitor.def.name + '見阿悠要返工，先行返屋企喇。'); visitor = null; updateVisitorBar(); scheduleNextVisitor(state.totalMin); }
+    if (pendingVisitor) { pendingVisitor = null; document.getElementById('doorbellBox').classList.add('hidden'); scheduleNextVisitor(state.totalMin); }
+    var hf = hourFloat();
+    var hours = Math.max(0, 17 - Math.max(9, hf));
+    workPay = Math.max(0, Math.round(CAREER[(state.jobLevel || 1) - 1].salary * hours / 8) - 20);
+    away = true;
+    document.getElementById('awayBadge').classList.remove('hidden');
+    toast('🚌 阿悠出門口返工啦，17:00 返嚟。');
+    return;
+  }
+  var def = cur.def;
+  if (def.cost) {
+    if (state.money < def.cost) {
+      toast('💸 唔夠錢呀！「' + def.label + '」要 $' + def.cost + '。', true);
+      finishCurrent(); return;
+    }
+    state.money -= def.cost;
+  }
+  cur.phase = 'perform'; cur.elapsed = 0;
+  refreshQueueUI(); updateHUD(true);
+}
+function timeScale() {
+  if (speed === 0) return 0;
+  if (away) return 60;
+  var base = [0, 2, 5, 10][speed];
+  if (cur && cur.phase === 'perform' && cur.def && cur.def.sleep) base *= 6;
+  return base;
+}
+
+/* ============================================================
+   UI
+   ============================================================ */
+var $ = function (id) { return document.getElementById(id); };
+function toast(msg, warn) {
+  var box = $('toasts');
+  var el = document.createElement('div');
+  el.className = 'toast' + (warn ? ' warn' : '');
+  el.textContent = msg;
+  box.appendChild(el);
+  while (box.children.length > 4) box.removeChild(box.firstChild);
+  setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 4200);
+}
+function refreshQueueUI() {
+  var box = $('queue');
+  box.innerHTML = '';
+  queue.forEach(function (q, i) {
+    var chip = document.createElement('div');
+    chip.className = 'qchip' + (i === 0 && cur ? ' active' : '');
+    var label = q.kind === 'act' ? q.def.label : q.label;
+    var ch = q.kind === 'act' ? q.def.ch : q.ch;
+    var col = q.kind === 'act' ? q.def.col : q.col;
+    var inner = '<span class="ic" style="background:' + col + '">' + ch + '</span><span class="qtxt"><span>' + label + '</span>';
+    if (i === 0 && cur && cur.phase === 'perform' && cur.def) {
+      inner += '<span class="qprog"><i style="width:' + Math.round(clamp(cur.elapsed / cur.def.dur, 0, 1) * 100) + '%"></i></span>';
+    }
+    inner += '</span>';
+    chip.innerHTML = inner;
+    var bx = document.createElement('button');
+    bx.className = 'qx'; bx.textContent = '✕'; bx.title = '取消';
+    bx.addEventListener('click', function () { cancelAt(i); });
+    chip.appendChild(bx);
+    box.appendChild(chip);
+  });
+}
+var needEls = {};
+function buildNeeds() {
+  var box = $('needs');
+  NEEDS.forEach(function (nd) {
+    var div = document.createElement('div');
+    div.className = 'need';
+    div.innerHTML = '<span>' + nd.lab + '</span><span class="bar"><span class="fill"></span></span>';
+    box.appendChild(div);
+    needEls[nd.k] = { fill: div.querySelector('.fill'), row: div, last: -1 };
+  });
+}
+var lastFriends = '';
+function updateFriendsUI(force) {
+  var box = document.getElementById('friendsList');
+  if (!box || !state) return;
+  var fr = state.friendships || {};
+  var sig = VISITOR_DEFS.map(function (d) { return Math.round(fr[d.id] || 0); }).join(',');
+  if (!force && sig === lastFriends) return;
+  lastFriends = sig;
+  box.innerHTML = '';
+  VISITOR_DEFS.forEach(function (d) {
+    var v = Math.round(fr[d.id] || 0);
+    var span = document.createElement('span');
+    span.className = 'friend';
+    span.innerHTML = '<span>' + d.name + '</span><span class="fbar"><span class="ffill" style="width:' + v + '%"></span></span><span class="flvl">' + v + ' · ' + friendLevel(v) + '</span>';
+    box.appendChild(span);
+  });
+  if (visitor) updateVisitorBar();
+}
+var lastHUD = { clock: '', money: -1, mood: '', job: '' };
+var lastSkills = '';
+function updateSkillsUI(force) {
+  var box = document.getElementById('skillsList');
+  if (!box || !state) return;
+  var sk = state.skills || {};
+  var sig = SKILLS.map(function (s) { return Math.round(sk[s.k] || 0); }).join(',');
+  if (!force && sig === lastSkills) return;
+  lastSkills = sig;
+  box.innerHTML = '';
+  SKILLS.forEach(function (s) {
+    var pts = sk[s.k] || 0, lv = Math.min(10, Math.floor(pts / 100));
+    var pct = lv >= 10 ? 100 : Math.round(pts % 100);
+    var span = document.createElement('span');
+    span.className = 'skill';
+    span.innerHTML = '<span>' + s.name + '</span><span class="sbar"><span class="sfill" style="width:' + pct + '%"></span></span><span class="slvl">' + (lv >= 10 ? 'Lv 10 滿級' : 'Lv ' + lv) + '</span>';
+    box.appendChild(span);
+  });
+}
+function updateHUD(force) {
+  var hh = Math.floor(minOfDay() / 60), mm = Math.floor(minOfDay() % 60);
+  var clockTxt = '第 ' + dayOf() + ' 日（星期' + WEEK[weekdayIdx()] + '）' + pad2(hh) + ':' + pad2(mm);
+  if (force || clockTxt !== lastHUD.clock) {
+    lastHUD.clock = clockTxt;
+    $('clockLine').textContent = clockTxt;
+    $('taskClock').textContent = '第 ' + dayOf() + ' 日 ' + pad2(hh) + ':' + pad2(mm);
+  }
+  if (force || Math.round(state.money) !== lastHUD.money) {
+    lastHUD.money = Math.round(state.money);
+    $('moneyLine').textContent = fmtMoney(state.money);
+  }
+  var mi = moodInfo();
+  if (force || mi.lab !== lastHUD.mood) {
+    lastHUD.mood = mi.lab;
+    $('moodLine').textContent = mi.lab;
+    drawPortrait(mi.face);
+  }
+  NEEDS.forEach(function (nd) {
+    var el = needEls[nd.k], v = Math.round(state.needs[nd.k]);
+    if (force || v !== el.last) {
+      el.last = v;
+      el.fill.style.width = v + '%';
+      el.fill.className = 'fill' + (v < 25 ? ' low' : (v < 50 ? ' mid' : ''));
+      el.row.classList.toggle('lowLab', v < 25);
+    }
+  });
+  // work button state
+  var wb = $('btnWork');
+  var canWork = !away && state.lastWorkDay !== dayOf() && hourFloat() < 16;
+  wb.disabled = !canWork;
+  wb.textContent = away ? '💼 返緊工…' : (state.lastWorkDay === dayOf() ? '💼 今日返咗工' : '💼 返工');
+  var ib = $('btnInvite');
+  if (ib) {
+    var canInvite = !away && !visitor && !pendingVisitor;
+    ib.disabled = !canInvite;
+    ib.textContent = visitor ? '🔔 ' + visitor.def.name + '串門中…' : (pendingVisitor ? '🔔 有人喺門口等緊…' : '🔔 邀請鄰居串門');
+  }
+  var jl = $('jobLine');
+  if (jl) {
+    var job = CAREER[(state.jobLevel || 1) - 1];
+    var jobTxt;
+    if ((state.jobLevel || 1) >= CAREER.length) {
+      jobTxt = '💼 ' + job.title + ' · 人工 $' + job.salary + '/日<br><span class="up">🏆 已升到最高級！</span>';
+    } else {
+      var nx = CAREER[state.jobLevel || 1];
+      jobTxt = '💼 ' + job.title + ' · 人工 $' + job.salary + '/日<br><span class="up">⬆ 升「' + nx.title + '」（$' + nx.salary + '/日）：' + reqParts(nx.req, true).join(' · ') + '</span>';
+    }
+    if (force || jobTxt !== lastHUD.job) { lastHUD.job = jobTxt; jl.innerHTML = jobTxt; }
+  }
+  updateFriendsUI(force);
+  updateSkillsUI(force);
+  if (visitor) updateVisitorBar();
+}
+function drawPortrait(face) {
+  var pc = $('portrait').getContext('2d');
+  pc.clearRect(0, 0, 104, 104);
+  pc.fillStyle = '#9fc6e8'; pc.fillRect(0, 0, 104, 104);
+  pc.fillStyle = '#2e8f86';
+  pc.beginPath();
+  if (pc.roundRect) pc.roundRect(30, 66, 44, 38, 10); else pc.rect(30, 66, 44, 38);
+  pc.fill();
+  var oldCtx = ctx; ctx = pc;
+  drawFace(52, 46, 24, face);
+  ctx = oldCtx;
+}
+
+/* ---------- action menu ---------- */
+function hideMenu() { $('actionMenu').classList.add('hidden'); }
+function showMenu(html, px, py) {
+  var m = $('actionMenu');
+  m.innerHTML = html;
+  m.classList.remove('hidden');
+  var wrap = $('canvasWrap').getBoundingClientRect();
+  var x = clamp(px, 4, wrap.width - 226), y = clamp(py, 4, wrap.height - m.offsetHeight - 4);
+  m.style.left = x + 'px'; m.style.top = y + 'px';
+}
+function furnMenu(f, px, py) {
+  var def = FURN[f.t];
+  var html = '<div class="amTitle"><span>' + def.name + '</span><button id="amClose">✕</button></div>';
+  if (!def.actions.length) html += '<div class="amInfo">呢件傢俬係裝飾嚟，冇動作。</div>';
+  def.actions.forEach(function (aid) {
+    var a = ACTIONS[aid];
+    var hint = (a.skill ? skillName(a.skill) + '技能 +' : HINT[a.need]) + (a.cost ? ' · $' + a.cost : '') + ' · ' + a.dur + ' 分鐘';
+    html += '<button class="amBtn" data-act="' + aid + '"><span>' + a.label + '</span><span class="hint">' + hint + '</span></button>';
+  });
+  showMenu(html, px, py);
+  $('amClose').addEventListener('click', hideMenu);
+  var btns = $('actionMenu').querySelectorAll('[data-act]');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener('click', function () {
+      var aid = this.getAttribute('data-act');
+      if (away) { toast('阿悠返緊工，未返嚟。'); return; }
+      enqueueAction(aid, f);
+      hideMenu();
+    });
+  }
+}
+function simMenu(px, py) {
+  var mi = moodInfo();
+  var worst = NEEDS[0], wv = 101;
+  NEEDS.forEach(function (nd) { if (state.needs[nd.k] < wv) { wv = state.needs[nd.k]; worst = nd; } });
+  var html = '<div class="amTitle"><span>阿悠</span><button id="amClose">✕</button></div>' +
+    '<div class="amInfo">' + mi.lab + '。<br>最需要照顧：<b>' + worst.lab + '</b>（' + Math.round(wv) + '）</div>';
+  showMenu(html, px, py);
+  $('amClose').addEventListener('click', hideMenu);
+}
+
+function visitorMenu(px, py) {
+  if (!visitor) return;
+  var d = visitor.def, v = Math.round((state.friendships && state.friendships[d.id]) || 0);
+  var html = '<div class="amTitle"><span>' + d.name + '</span><button id="amClose">✕</button></div>' +
+    '<div class="amInfo">' + d.desc + '<br>好感度：<b>' + v + '</b>（' + friendLevel(v) + '）</div>' +
+    '<button class="amBtn" data-vis="chat"><span>💬 傾偈吹水</span><span class="hint">社交 + · 好感 +</span></button>' +
+    '<button class="amBtn" data-vis="tv"><span>📺 請佢一齊睇電視</span><span class="hint">娛樂+社交+ · 好感 +</span></button>' +
+    '<button class="amBtn" data-vis="food"><span>🍜 請佢食嘢</span><span class="hint">$15 · 好感 ++</span></button>' +
+    '<button class="amBtn" data-vis="bye"><span>👋 送佢走</span><span class="hint">講拜拜</span></button>';
+  showMenu(html, px, py);
+  $('amClose').addEventListener('click', hideMenu);
+  var btns = $('actionMenu').querySelectorAll('[data-vis]');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener('click', function () {
+      var act = this.getAttribute('data-vis');
+      hideMenu();
+      if (!visitor) return;
+      if (act === 'chat') {
+        state.needs.social = clamp(state.needs.social + 14, 0, 100);
+        state.needs.fun = clamp(state.needs.fun + 5, 0, 100);
+        addFriend(visitor.def.id, 6);
+        visitor.stayUntil += 15;
+        var line = visitor.def.lines[Math.floor(Math.random() * visitor.def.lines.length)];
+        visitor.bubble = line.replace(/^[^：]+：「/, '').replace(/」$/, '');
+        visitor.bubbleUntil = T + 5;
+        toast(line);
+      } else if (act === 'tv') {
+        startWatchTogether();
+      } else if (act === 'food') {
+        if (state.money < 15) { toast('💸 唔夠錢請食嘢呀，要 $15。', true); return; }
+        state.money -= 15;
+        state.needs.social = clamp(state.needs.social + 10, 0, 100);
+        state.needs.hunger = clamp(state.needs.hunger + 8, 0, 100);
+        addFriend(visitor.def.id, 10);
+        visitor.stayUntil += 20;
+        visitor.bubble = '好味！多謝招呼！'; visitor.bubbleUntil = T + 4;
+        toast('🍜 阿悠拎咗嘢食招呼' + visitor.def.name + '，大家食得好開心。（−$15）');
+      } else if (act === 'bye') {
+        visitorLeave(true);
+      }
+      updateHUD(true); save();
+    });
+  }
+}
+
+/* ---------- placement ---------- */
+function canPlace(entry, x, y) {
+  var def = FURN[entry.t];
+  if (x < 0 || y < 0 || x + def.w > COLS || y + def.d > ROWS) return false;
+  for (var i = 0; i < def.w; i++) for (var j = 0; j < def.d; j++) {
+    var tx = x + i, ty = y + j;
+    if (furnAt(tx, ty)) return false;
+    if (tx === DOOR.x && ty === DOOR.y) return false;
+    if (Math.floor(sim.x) === tx && Math.floor(sim.y) === ty && !away) return false;
+  }
+  return true;
+}
+function buildCatalog() {
+  var grid = $('catGrid');
+  grid.innerHTML = '';
+  CATALOG.forEach(function (entry) {
+    var def = FURN[entry.t];
+    var owned = state.furn.filter(function (f) { return f.t === entry.t; }).length;
+    var b = document.createElement('button');
+    b.className = 'catItem' + (placing === entry ? ' selected' : '');
+    b.disabled = state.money < entry.price;
+    b.innerHTML = '<span class="ic" style="background:' + entry.col + '">' + entry.ch + '</span><span>' +
+      def.name + ' <span class="price">$' + entry.price + '</span><br><span class="own">' + entry.desc + (owned ? ' · 已有 ' + owned + ' 件' : '') + '</span></span>';
+    b.addEventListener('click', function () {
+      placing = (placing === entry) ? null : entry;
+      $('placeHint').classList.toggle('hidden', !placing);
+      if (placing) $('placeHint').textContent = '放置「' + def.name + '」：撳屋企空地格放低，右鍵取消';
+      buildCatalog();
+    });
+    grid.appendChild(b);
+  });
+}
+function buildSwatches() {
+  var wr = $('wallRow'), fr = $('floorRow');
+  [wr, fr].forEach(function (r) {
+    var olds = r.querySelectorAll('.swatch');
+    for (var i = 0; i < olds.length; i++) olds[i].parentNode.removeChild(olds[i]);
+  });
+  WALLS.forEach(function (w, i) {
+    var b = document.createElement('button');
+    b.className = 'swatch' + (state.wall === i ? ' selected' : '');
+    b.style.background = w.c; b.title = w.n;
+    b.addEventListener('click', function () { state.wall = i; buildSwatches(); save(); });
+    wr.appendChild(b);
+  });
+  FLOORS.forEach(function (fl, i) {
+    var b = document.createElement('button');
+    b.className = 'swatch' + (state.floor === i ? ' selected' : '');
+    b.style.background = 'linear-gradient(135deg,' + fl.c + ' 50%,' + fl.c2 + ' 50%)';
+    b.title = fl.n;
+    b.addEventListener('click', function () { state.floor = i; buildSwatches(); save(); });
+    fr.appendChild(b);
+  });
+}
+function setMode(m) {
+  if (mode === 'buy' || mode === 'build') { /* leaving shop modes */ }
+  mode = m;
+  placing = null;
+  $('placeHint').classList.add('hidden');
+  hideMenu();
+  $('buyPanel').classList.toggle('hidden', m !== 'buy');
+  $('buildPanel').classList.toggle('hidden', m !== 'build');
+  $('modeExit').classList.toggle('hidden', m === 'live');
+  if (m === 'buy') $('modeExitLab').textContent = '🛒 購買模式';
+  else if (m === 'build') $('modeExitLab').textContent = '🔨 建造模式';
+  $('modeLive').classList.toggle('sel', m === 'live');
+  $('modeBuy').classList.toggle('sel', m === 'buy');
+  $('modeBuild').classList.toggle('sel', m === 'build');
+  if (m === 'buy') buildCatalog();
+  if (m === 'build') buildSwatches();
+  if (m !== 'live' && speed !== 0) { savedSpeed = speed; setSpeed(0); }
+  else if (m === 'live' && speed === 0 && savedSpeed) setSpeed(savedSpeed);
+}
+function setSpeed(s) {
+  speed = s;
+  [0, 1, 2, 3].forEach(function (i) { $('spd' + i).classList.toggle('sel', i === s); });
+}
+
+/* ---------- canvas input ---------- */
+function eventTile(e) {
+  var r = cv.getBoundingClientRect();
+  var px = (e.clientX - r.left) * cv.width / r.width;
+  var py = (e.clientY - r.top) * cv.height / r.height;
+  var dx = (px - OX) / (TW / 2), dy = (py - OY) / (TH / 2);
+  var wx = (dx + dy) / 2, wy = (dy - dx) / 2;
+  return { tile: [Math.floor(wx), Math.floor(wy)], px: e.clientX - $('canvasWrap').getBoundingClientRect().left, py: e.clientY - $('canvasWrap').getBoundingClientRect().top, inside: wx >= 0 && wy >= 0 && wx < COLS && wy < ROWS };
+}
+cv.addEventListener('pointermove', function (e) {
+  var t = eventTile(e);
+  hoverTile = t.inside ? t.tile : null;
+  cv.style.cursor = hoverTile ? 'pointer' : 'default';
+});
+cv.addEventListener('pointerdown', function (e) {
+  if (!inGame) return;
+  if (e.button === 2) { // right click cancels placement
+    if (placing) { placing = null; $('placeHint').classList.add('hidden'); buildCatalog(); }
+    hideMenu();
+    return;
+  }
+  var t = eventTile(e);
+  if (mode === 'buy') {
+    if (placing && t.inside) {
+      var def = FURN[placing.t];
+      if (canPlace(placing, t.tile[0], t.tile[1])) {
+        if (state.money >= placing.price) {
+          state.money -= placing.price;
+          state.furn.push({ t: placing.t, x: t.tile[0], y: t.tile[1] });
+          toast('🛋️ 買咗「' + def.name + '」，−' + fmtMoney(placing.price) + '。');
+          if (state.money < placing.price) { placing = null; $('placeHint').classList.add('hidden'); }
+          buildCatalog(); updateHUD(true); save();
+        }
+      } else toast('嗰格唔放得，試下其他空位。', true);
+    }
+    return;
+  }
+  if (mode !== 'live') return;
+  if (!t.inside) { hideMenu(); return; }
+  var tx = t.tile[0], ty = t.tile[1];
+  if (visitor && Math.floor(visitor.x) === tx && Math.floor(visitor.y) === ty) { visitorMenu(t.px, t.py); return; }
+  if (!away && Math.floor(sim.x) === tx && Math.floor(sim.y) === ty) { simMenu(t.px, t.py); return; }
+  var f = furnAt(tx, ty);
+  if (f) { furnMenu(f, t.px, t.py); return; }
+  hideMenu();
+  if (!away && !blockedSet()[key(tx, ty)]) enqueueMove(tx, ty);
+});
+cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+document.addEventListener('keydown', function (e) {
+  if (!inGame) return;
+  if (e.key === 'Escape') {
+    hideMenu();
+    if (placing) { placing = null; $('placeHint').classList.add('hidden'); buildCatalog(); }
+    else if (mode !== 'live') setMode('live');
+  }
+  if (e.key === ' ') { e.preventDefault(); setSpeed(speed === 0 ? (savedSpeed || 1) : 0); }
+  if (e.key === '1') setSpeed(1);
+  if (e.key === '2') setSpeed(2);
+  if (e.key === '3') setSpeed(3);
+});
+
+/* ---------- main loop ---------- */
+var inGame = false, lastTs = 0, hudTimer = 0, saveTimer = 0, queueTimer = 0;
+function loop(ts) {
+  requestAnimationFrame(loop);
+  var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
+  lastTs = ts;
+  T += dt;
+  if (!inGame || !state) return;
+  if (speed > 0) updateReal(dt);
+  var scale = timeScale();
+  if (scale > 0) {
+    var remain = dt * scale;
+    while (remain > 0) {
+      var step = Math.min(0.5, remain);
+      stepGame(step);
+      remain -= step;
+      if (!state) break;
+    }
+  }
+  render();
+  hudTimer += dt; queueTimer += dt; saveTimer += dt;
+  if (hudTimer > 0.2) { hudTimer = 0; updateHUD(false); }
+  if (queueTimer > 0.15) { queueTimer = 0; if (queue.length) refreshQueueUI(); }
+  if (saveTimer > 5) { saveTimer = 0; save(); }
+}
+
+/* ---------- start / title ---------- */
+function startGame(fromSave) {
+  if (fromSave) {
+    var s = loadSave();
+    state = { money: s.money, totalMin: s.totalMin, needs: s.needs, furn: s.furn, wall: s.wall || 0, floor: s.floor || 0, lastWorkDay: s.lastWorkDay || 0, skills: mergeSkills(s.skills), jobLevel: clamp(s.jobLevel || 1, 1, CAREER.length), friendships: s.friendships || { chen: 0, lam: 0, keung: 0 }, nextVisitorAt: (typeof s.nextVisitorAt === 'number' ? s.nextVisitorAt : s.totalMin + 75), lastVisitorId: s.lastVisitorId || '' };
+    sim.x = typeof s.simx === 'number' ? s.simx : 5.5;
+    sim.y = typeof s.simy === 'number' ? s.simy : 5.5;
+  } else {
+    state = newState();
+    sim.x = 5.5; sim.y = 5.5;
+  }
+  queue = []; cur = null; away = false; warned = {};
+  visitor = null; pendingVisitor = null; lastFriends = ''; lastSkills = ''; lastHUD.job = '';
+  document.getElementById('doorbellBox').classList.add('hidden');
+  document.getElementById('visitorBar').classList.add('hidden');
+  lastDaySeen = dayOf();
+  document.getElementById('awayBadge').classList.add('hidden');
+  $('titleWindow').classList.add('hidden');
+  $('gameWindow').classList.remove('hidden');
+  inGame = true;
+  setSpeed(1); savedSpeed = 1;
+  setMode('live');
+  refreshQueueUI(); updateHUD(true);
+  save();
+  if (fromSave) toast('📂 已載入存檔：第 ' + dayOf() + ' 日，繼續過日子！');
+  else toast('🏠 歡迎嚟到黃大仙唐樓！撳傢俬就可以叫阿悠做嘢。');
+}
+function toTitle() {
+  save();
+  inGame = false;
+  $('gameWindow').classList.add('hidden');
+  $('titleWindow').classList.remove('hidden');
+  refreshTitle();
+}
+function refreshTitle() {
+  var s = loadSave();
+  $('btnContinue').disabled = !s;
+  $('saveInfo').textContent = s ? ('存檔：第 ' + (Math.floor(s.totalMin / 1440) + 1) + ' 日 · ' + fmtMoney(s.money)) : '未有存檔';
+}
+$('btnContinue').addEventListener('click', function () { startGame(true); });
+$('btnNew').addEventListener('click', function () {
+  if (loadSave()) $('overwriteBox').classList.remove('hidden');
+  else startGame(false);
+});
+$('btnOverwriteYes').addEventListener('click', function () { $('overwriteBox').classList.add('hidden'); startGame(false); });
+$('btnOverwriteNo').addEventListener('click', function () { $('overwriteBox').classList.add('hidden'); });
+$('btnToTitle').addEventListener('click', toTitle);
+$('btnHome').addEventListener('click', toTitle);
+$('btnSave').addEventListener('click', function () {
+  if (!state) return;
+  var hh = Math.floor(minOfDay() / 60), mm = Math.floor(minOfDay() % 60);
+  if (save(true)) toast('💾 已儲存！第 ' + dayOf() + ' 日 ' + pad2(hh) + ':' + pad2(mm) + ' · ' + fmtMoney(state.money) + '，下次撳「繼續遊戲」載得返。');
+  else toast('⚠ 儲存唔到：呢部裝置／瀏覽器唔俾呢頁存檔，今次進度只會留喺今個畫面。', true);
+});
+$('btnInviteIn').addEventListener('click', inviteIn);
+$('btnRejectVisitor').addEventListener('click', rejectVisitor);
+$('btnInvite').addEventListener('click', function () {
+  if (away) { toast('阿悠返緊工，冇人喺屋企招呼朋友。'); return; }
+  if (visitor) { toast(visitor.def.name + '仲喺屋企串緊門啦。'); return; }
+  if (pendingVisitor) { toast(pendingVisitor.name + '已經企咗喺門口，快啲開門啦！'); return; }
+  triggerDoorbell();
+});
+$('btnWork').addEventListener('click', function () {
+  if (away) return;
+  if (queue.some(function (q) { return q.kind === 'work'; })) { toast('已經排咗返工啦。'); return; }
+  enqueueWork();
+  toast('📋 已排隊：返工（行去門口出門，17:00 返）');
+});
+[0, 1, 2, 3].forEach(function (i) {
+  $('spd' + i).addEventListener('click', function () { setSpeed(i); if (i !== 0) savedSpeed = i; });
+});
+$('modeLive').addEventListener('click', function () { setMode('live'); });
+$('modeBuy').addEventListener('click', function () { setMode('buy'); });
+$('modeBuild').addEventListener('click', function () { setMode('build'); });
+$('btnExitMode').addEventListener('click', function () { setMode('live'); toast('▶ 返去生活模式，時間繼續行。'); });
+$('btnBuyDone').addEventListener('click', function () { setMode('live'); toast('▶ 返去生活模式，時間繼續行。'); });
+$('btnBuildDone').addEventListener('click', function () { setMode('live'); toast('▶ 返去生活模式，時間繼續行。'); });
+$('startBtn').addEventListener('click', function () {
+  if (inGame) toast('呢個係裝飾嚟嘅，專心顧阿悠啦。');
+});
+var dicons = document.querySelectorAll('.dicon');
+for (var di = 0; di < dicons.length; di++) {
+  dicons[di].addEventListener('click', function () { if (inGame) toast(this.getAttribute('data-fun')); });
+}
+document.addEventListener('visibilitychange', function () { if (document.hidden) save(); });
+window.addEventListener('pagehide', save);
+
+buildNeeds();
+refreshTitle();
+requestAnimationFrame(loop);
+</script>
+</body>
+</body>
+</html>
